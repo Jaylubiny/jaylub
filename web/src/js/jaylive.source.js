@@ -2,6 +2,11 @@
   const canvas = document.getElementById("survivorCanvas");
   const ctx = canvas.getContext("2d");
   const stage = document.querySelector(".survivor-stage");
+  const touchControls = document.getElementById("touchControls");
+  const moveStickElement = document.getElementById("moveStick");
+  const aimStickElement = document.getElementById("aimStick");
+  const touchPointerQuery = window.matchMedia("(pointer: coarse)");
+  const forceTouchControls = new URLSearchParams(window.location.search).get("touchControls") === "1";
   const hud = document.getElementById("gameHud");
   const fullscreenButtons = document.querySelectorAll("[data-fullscreen-button]");
   const goldLabels = document.querySelectorAll("[data-gold]");
@@ -89,6 +94,8 @@
   ];
 
   const keys = new Set();
+  const moveStick = { x: 0, y: 0, pointerId: null };
+  const aimStick = { x: 0, y: 0, pointerId: null, angle: 0, hasAngle: false };
   const mouse = { x: 0, y: 0, worldX: 0, worldY: 0 };
   const world = { width: 2600, height: 2000 };
   const camera = { x: 0, y: 0 };
@@ -194,6 +201,65 @@
     }
     hud.hidden = name !== "game" && name !== "pause";
     state.mode = name;
+    updateTouchControlsVisibility();
+  }
+
+  function hasTouchControls() {
+    return forceTouchControls || touchPointerQuery.matches || navigator.maxTouchPoints > 0;
+  }
+
+  function updateTouchControlsVisibility() {
+    const enabled = hasTouchControls();
+    stage.classList.toggle("touch-controls-enabled", enabled);
+    touchControls.hidden = !enabled || (state.mode !== "game" && !forceTouchControls);
+    touchControls.setAttribute("aria-hidden", String(touchControls.hidden));
+  }
+
+  function updateStick(pad, stick, event) {
+    const bounds = pad.getBoundingClientRect();
+    const maxDistance = bounds.width * 0.34;
+    const dx = event.clientX - (bounds.left + bounds.width / 2);
+    const dy = event.clientY - (bounds.top + bounds.height / 2);
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > maxDistance ? maxDistance / distance : 1;
+    stick.x = (dx * scale) / maxDistance;
+    stick.y = (dy * scale) / maxDistance;
+    if (stick === aimStick && Math.hypot(stick.x, stick.y) > 0.1) {
+      stick.angle = Math.atan2(stick.y, stick.x);
+      stick.hasAngle = true;
+    }
+    pad.style.setProperty("--stick-x", `${dx * scale}px`);
+    pad.style.setProperty("--stick-y", `${dy * scale}px`);
+  }
+
+  function resetStick(pad, stick) {
+    stick.x = 0;
+    stick.y = 0;
+    stick.pointerId = null;
+    pad.style.setProperty("--stick-x", "0px");
+    pad.style.setProperty("--stick-y", "0px");
+  }
+
+  function bindStick(pad, stick) {
+    pad.addEventListener("pointerdown", (event) => {
+      if (stick.pointerId !== null) return;
+      event.preventDefault();
+      stick.pointerId = event.pointerId;
+      pad.setPointerCapture(event.pointerId);
+      updateStick(pad, stick, event);
+    });
+    pad.addEventListener("pointermove", (event) => {
+      if (event.pointerId === stick.pointerId) {
+        event.preventDefault();
+        updateStick(pad, stick, event);
+      }
+    });
+    const release = (event) => {
+      if (event.pointerId === stick.pointerId) resetStick(pad, stick);
+    };
+    pad.addEventListener("pointerup", release);
+    pad.addEventListener("pointercancel", release);
+    pad.addEventListener("lostpointercapture", release);
   }
 
   async function loadState() {
@@ -473,6 +539,9 @@
     state.runToken = runData.runToken || "";
     if (!state.runToken) return;
 
+    resetStick(moveStickElement, moveStick);
+    resetStick(aimStickElement, aimStick);
+    aimStick.hasAngle = false;
     const stats = statsFromProfile();
     player = {
       x: world.width / 2,
@@ -709,6 +778,10 @@
   }
 
   function updateMouseWorld() {
+    if (hasTouchControls() && aimStick.hasAngle) {
+      player.angle = aimStick.angle;
+      return;
+    }
     mouse.worldX = mouse.x - viewport.left + camera.x;
     mouse.worldY = mouse.y - viewport.top + camera.y;
     player.angle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
@@ -721,6 +794,8 @@
     if (keys.has("KeyS")) ay += 1;
     if (keys.has("KeyA")) ax -= 1;
     if (keys.has("KeyD")) ax += 1;
+    ax += moveStick.x;
+    ay += moveStick.y;
     const len = Math.hypot(ax, ay) || 1;
     player.x += (ax / len) * player.speed * dt;
     player.y += (ay / len) * player.speed * dt;
@@ -2156,6 +2231,9 @@
     button.addEventListener("click", () => showScreen("menu"));
   });
 
+  bindStick(moveStickElement, moveStick);
+  bindStick(aimStickElement, aimStick);
+  touchPointerQuery.addEventListener("change", updateTouchControlsVisibility);
   window.addEventListener("keydown", (event) => {
     if (["KeyW", "KeyA", "KeyS", "KeyD", "Escape"].includes(event.code)) {
       event.preventDefault();
@@ -2169,12 +2247,20 @@
     keys.add(event.code);
   });
   window.addEventListener("keyup", (event) => keys.delete(event.code));
+  window.addEventListener("blur", () => {
+    keys.clear();
+    resetStick(moveStickElement, moveStick);
+    resetStick(aimStickElement, aimStick);
+  });
   window.addEventListener("mousemove", (event) => {
     mouse.x = event.clientX;
     mouse.y = event.clientY;
   });
   window.addEventListener("scroll", updateCanvasBounds, { passive: true });
-  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    updateTouchControlsVisibility();
+  });
   document.addEventListener("fullscreenchange", () => {
     updateFullscreenButton();
     resizeCanvas();

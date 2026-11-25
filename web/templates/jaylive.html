@@ -1,6 +1,6 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/jaylive.css?v=obfuscated-jaylive-9">
-<script src="/web/static/js/jaylive.js?v=obfuscated-jaylive-8" defer></script>
+<link rel="stylesheet" href="/web/static/css/jaylive.css?v=touch-controls-1">
+<script src="/web/static/js/jaylive.js?v=touch-controls-1" defer></script>
 {{end}}
 
 {{define "content"}}
@@ -8,6 +8,21 @@
   <div class="survivor-stage">
     <canvas id="survivorCanvas" width="960" height="540" aria-label="Top-down 2D survival arena"></canvas>
     <button class="fullscreen-button" id="fullscreenButton" type="button" aria-label="Toggle fullscreen" data-fullscreen-button>Fullscreen</button>
+
+    <div class="touch-controls" id="touchControls" hidden aria-label="Touch controls">
+      <div class="touch-stick-wrap">
+        <div class="touch-stick" id="moveStick" role="group" aria-label="Movement joystick">
+          <span class="touch-stick-knob"></span>
+        </div>
+        <span class="touch-stick-label">Move</span>
+      </div>
+      <div class="touch-stick-wrap">
+        <div class="touch-stick" id="aimStick" role="group" aria-label="Aim joystick">
+          <span class="touch-stick-knob"></span>
+        </div>
+        <span class="touch-stick-label">Aim</span>
+      </div>
+    </div>
 
     <div class="game-hud" id="gameHud" hidden>
       <div class="hud-panel hp-panel">
