@@ -76,8 +76,6 @@ add bioms and maps with stronger or weaker emeies (and in future custom enemies 
 
 optimize the fuck out of this
 
-bulvy jaylub that shoots 2 lazers
-
 better chat experience and more secure chat
 
 TowerTrack - run tracker for the game The Tower with parsed info into spreadsheet
@@ -85,3 +83,9 @@ TowerTrack - run tracker for the game The Tower with parsed info into spreadshee
 bot sending message when an update is pushed to prod (on command by the owner - preclik02)
 
 make dashboard on localhost port that is not published to the public
+
+make boxes that drop relics, which permanently upgrades. You can also trade the relics in the shop (gift them).
+
+make an irl turnament where people will get like a week or so to get the best run they can, with specific (new) character. Preferably after maps update, so harder enemies, weaker character and the best player wins like either financial support from our company or jaylive coins.
+
+file support on emais.
