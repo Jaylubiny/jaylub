@@ -89,3 +89,5 @@ make boxes that drop relics, which permanently upgrades. You can also trade the 
 make an irl turnament where people will get like a week or so to get the best run they can, with specific (new) character. Preferably after maps update, so harder enemies, weaker character and the best player wins like either financial support from our company or jaylive coins.
 
 file support on emais.
+
+make `onlinegdb` like compiler for c on some route.
