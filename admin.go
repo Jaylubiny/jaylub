@@ -15,6 +15,8 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
+
+	"jaylub/internal/adminuser"
 )
 
 const dbPath = "internal/database/users.db"
@@ -59,6 +61,8 @@ func main() {
 		removeJayliveGold(db, reader)
 	case "11":
 		renameMusicTrack(reader)
+	case "12":
+		renameUser(db, reader)
 	default:
 		log.Fatal("unknown action")
 	}
@@ -78,7 +82,17 @@ func printMenu() {
 	fmt.Println("9. Remove a music track by ID")
 	fmt.Println("10. Remove Jaylive gold")
 	fmt.Println("11. Rename a music track by ID")
+	fmt.Println("12. Rename a user")
 	fmt.Println()
+}
+
+func renameUser(db *sql.DB, reader *bufio.Reader) {
+	oldUsername := prompt(reader, "Username to rename: ")
+	newUsername := prompt(reader, "New username: ")
+	if err := adminuser.Rename(db, "internal/database/emails.db", oldUsername, newUsername); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Renamed user %q to %q.\n", strings.TrimSpace(oldUsername), strings.TrimSpace(newUsername))
 }
 
 func renameMusicTrack(reader *bufio.Reader) {
