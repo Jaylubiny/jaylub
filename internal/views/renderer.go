@@ -31,6 +31,9 @@ type PageData struct {
 	Stats           ProfileStats
 	ChatUnreadCount int
 	ChatSettings    auth.ChatSettings
+	// TypingSettings shows the typing test controls on the settings page;
+	// they only work on the main site, where the typing test runs.
+	TypingSettings bool
 }
 
 type SEOData struct {
@@ -96,9 +99,18 @@ func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, name string)
 }
 
 func (r *Renderer) RenderWithSEO(w http.ResponseWriter, req *http.Request, name string, seo SEOData) {
+	r.render(w, req, name, seo, nil)
+}
+
+// RenderWith renders a page after adjust has changed its data.
+func (r *Renderer) RenderWith(w http.ResponseWriter, req *http.Request, name string, adjust func(*PageData)) {
+	r.render(w, req, name, SEOData{}, adjust)
+}
+
+func (r *Renderer) render(w http.ResponseWriter, req *http.Request, name string, seo SEOData, adjust func(*PageData)) {
 	if err := recordVisit(); err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
+		// The visit marker is best effort; it must not take the page down.
+		log.Printf("record page visit: %v", err)
 	}
 
 	tmpl, err := template.ParseFiles(
@@ -122,6 +134,9 @@ func (r *Renderer) RenderWithSEO(w http.ResponseWriter, req *http.Request, name 
 	}
 	if user, ok := auth.UserFromContext(req.Context()); ok {
 		data = r.withProfileData(data, user)
+	}
+	if adjust != nil {
+		adjust(&data)
 	}
 
 	var output bytes.Buffer

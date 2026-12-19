@@ -23,7 +23,7 @@ ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
 ReadWritePaths=/opt/jaylub/internal/database
-ReadWritePaths=/opt/jaylub/internal/db
+ReadWritePaths=-/opt/jaylub/internal/db
 ReadWritePaths=/opt/jaylub/internal/services/users.txt
 ReadWritePaths=/opt/jaylub/data
 

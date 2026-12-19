@@ -8,12 +8,12 @@ require (
 	github.com/mattn/go-sqlite3 v1.14.44
 	github.com/tcolgate/mp3 v0.0.0-20170426193717-e79c5a46d300
 	golang.org/x/crypto v0.41.0
+	golang.org/x/net v0.42.0
 )
 
 require (
 	github.com/gorilla/schema v1.4.1 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
-	github.com/resend/resend-go/v2 v2.28.0 // indirect
 	golang.org/x/sys v0.35.0 // indirect
 	golang.org/x/time v0.10.0 // indirect
 )

@@ -1,0 +1,33 @@
+{{define "content"}}
+<h1>Music library <span class="count">{{len .Data.Tracks}}</span></h1>
+{{if .Data.Unavailable}}<p class="flash is-error">The music database is not available.</p>{{end}}
+<table>
+  <thead><tr><th>Title</th><th>Artist</th><th>Album</th><th class="num">Length</th><th>Uploaded by</th><th>Rename</th><th>Remove</th></tr></thead>
+  <tbody>
+  {{range .Data.Tracks}}
+  <tr>
+    <td>{{.Title}}<div class="hint mono">{{.ID}}</div></td>
+    <td>{{.Artist}}</td><td>{{.Album}}</td>
+    <td class="num nowrap">{{.Duration}} s</td>
+    <td>{{.UploadedBy}}<div class="hint">{{.CreatedAt}}</div></td>
+    <td>
+      <form method="post" action="/music/rename" class="inline">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
+        <input name="title" value="{{.Title}}" aria-label="New title" required>
+        <button type="submit" class="ghost small">Save</button>
+      </form>
+    </td>
+    <td>
+      <form method="post" action="/music/remove" class="inline">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
+        <label class="check"><input type="checkbox" name="confirm" value="yes" required> sure</label>
+        <button type="submit" class="danger small">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="7" class="muted">No tracks.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}

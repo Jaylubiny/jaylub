@@ -450,6 +450,9 @@ func (s *Service) Login(w http.ResponseWriter, r *http.Request, username, passwo
 	user, passwordHash, err := s.userWithPasswordHash(username)
 	if err != nil {
 		if errors.Is(err, ErrInvalidCredentials) {
+			// Spend the same bcrypt time as a real check so response timing
+			// does not reveal which usernames exist.
+			_ = bcrypt.CompareHashAndPassword(dummyPasswordHash(), []byte(password))
 			return s.failedLoginError(lockoutKey)
 		}
 		return err
@@ -463,7 +466,15 @@ func (s *Service) Login(w http.ResponseWriter, r *http.Request, username, passwo
 		return err
 	}
 
-	expiresAt := time.Now().Add(sessionDuration)
+	now := time.Now()
+	if _, err := s.db.Exec(
+		`DELETE FROM sessions WHERE julianday(expires_at) <= julianday(?)`,
+		now.UTC(),
+	); err != nil {
+		log.Printf("remove expired sessions: %v", err)
+	}
+
+	expiresAt := now.Add(sessionDuration)
 	_, err = s.db.Exec(
 		`INSERT INTO sessions (user_id, token_hash, expires_at) VALUES (?, ?, ?)`,
 		user.ID,
@@ -856,6 +867,21 @@ func (s *Service) deviceTermsCookie(r *http.Request, value string, expires time.
 		Secure:   r.TLS != nil || domain != "",
 		SameSite: http.SameSiteLaxMode,
 	}
+}
+
+var (
+	dummyHashOnce sync.Once
+	dummyHash     []byte
+)
+
+func dummyPasswordHash() []byte {
+	dummyHashOnce.Do(func() {
+		hash, err := bcrypt.GenerateFromPassword([]byte("jaylub-dummy-password"), bcrypt.DefaultCost)
+		if err == nil {
+			dummyHash = hash
+		}
+	})
+	return dummyHash
 }
 
 func randomToken() (string, error) {

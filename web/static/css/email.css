@@ -446,6 +446,45 @@
   white-space: pre-wrap;
 }
 
+/* HTML email: a sandboxed frame with its own white canvas and scrolling. */
+.email-html-frame {
+  background: #fff;
+  border: 1px solid var(--mail-line);
+  border-radius: 12px;
+  display: block;
+  height: max(420px, 70vh);
+  margin-top: 22px;
+  width: 100%;
+}
+
+.email-html-frame[hidden],
+.email-remote-images[hidden] {
+  display: none;
+}
+
+.email-remote-images {
+  align-items: center;
+  border: 1px solid var(--mail-line);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 10px 14px;
+}
+
+.email-remote-images p {
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .email-html-frame {
+    height: 75vh;
+  }
+}
+
 .email-attachments {
   border-top: 1px solid var(--mail-line);
   margin-top: 24px;
@@ -545,6 +584,118 @@
 
 .email-compose-form textarea {
   min-height: 160px;
+}
+
+.email-compose-attachments {
+  display: grid;
+  gap: 8px;
+}
+
+.email-compose-attachments-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.email-attach-button {
+  align-items: center;
+  border: 1px solid var(--mail-line);
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 7px;
+  padding: 7px 12px;
+  position: relative;
+}
+
+.email-attach-button:focus-within {
+  outline: 2px solid var(--mail-accent);
+  outline-offset: 2px;
+}
+
+.email-attach-button svg {
+  fill: none;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 17px;
+}
+
+/* Visually hidden but still focusable and opened through its label. */
+.email-compose-form .email-attach-button input[type="file"] {
+  border: 0;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+
+.email-compose-attachments-total {
+  color: var(--mail-muted);
+  font-size: 13px;
+}
+
+.email-compose-attachments-total.is-over-limit {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.email-compose-attachment-list {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.email-compose-attachment-list:empty {
+  display: none;
+}
+
+.email-compose-attachment-list li {
+  align-items: center;
+  border: 1px solid var(--mail-line);
+  border-radius: 10px;
+  display: flex;
+  gap: 10px;
+  padding: 6px 8px 6px 12px;
+}
+
+.email-compose-attachment-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-compose-attachment-size {
+  color: var(--mail-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.email-compose-attachment-remove {
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 3px 7px;
+}
+
+.email-compose-attachment-remove:hover:not(:disabled) {
+  background: rgb(127 127 127 / 15%);
 }
 
 .email-compose-footer {

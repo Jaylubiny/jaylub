@@ -122,8 +122,10 @@ func (s *Service) Page(w http.ResponseWriter, r *http.Request) {
 	s.renderer.Render(w, r, "typing")
 }
 
+// SettingsPage keeps old links working: typing settings now live on the
+// shared settings page.
 func (s *Service) SettingsPage(w http.ResponseWriter, r *http.Request) {
-	s.renderer.Render(w, r, "typing_settings")
+	http.Redirect(w, r, "/settings#typing", http.StatusSeeOther)
 }
 
 func (s *Service) Score(w http.ResponseWriter, r *http.Request) {

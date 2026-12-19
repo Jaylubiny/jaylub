@@ -41,18 +41,12 @@ node_modules/
 /data/mp3s/
 /web/static/email-preview.html
 
-# Python
-__pycache__/
-*.pyc
-
 # Tests are not required to run the application.
 *_test.go
 !internal/auth/login_lockout_test.go
 !internal/adminuser/rename_test.go
 !cmd/server/main_test.go
 !internal/email/resend_inbound_test.go
-*_test.py
-test_*.py
 *.test.*
 *.spec.*
 /tests/

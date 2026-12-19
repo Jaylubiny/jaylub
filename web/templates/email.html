@@ -1,6 +1,6 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/email.css?v=17">
-<script src="/web/static/js/email.js?v=7" defer></script>
+<link rel="stylesheet" href="/web/static/css/email.css?v=19">
+<script src="/web/static/js/email.js?v=9" defer></script>
 {{end}}
 
 {{define "content"}}
@@ -100,7 +100,17 @@
                     <div><dt>To</dt><dd id="message-to"></dd></div>
                     <div><dt>Date</dt><dd id="message-date"></dd></div>
                 </dl>
+                <div class="email-remote-images" id="message-remote-images" hidden>
+                    <p>Remote images are hidden to protect your privacy.</p>
+                    <button class="email-action" id="show-remote-images" type="button">Show images</button>
+                </div>
                 <div class="email-message-body" id="message-body"></div>
+                <!-- HTML email is untrusted: it is sanitized on the server and shown in a
+                     sandbox without scripts, forms or same-origin access. The server's
+                     Content-Security-Policy repeats these limits for the framed page. -->
+                <iframe class="email-html-frame" id="message-html" title="Email content"
+                        sandbox="allow-popups allow-popups-to-escape-sandbox"
+                        referrerpolicy="no-referrer" hidden></iframe>
                 <section class="email-attachments" id="message-attachments" aria-label="Attachments" hidden>
                     <h3>Attachments</h3>
                     <ul id="message-attachment-list"></ul>
@@ -130,9 +140,22 @@
             <label>Message
                 <textarea name="body" rows="10" maxlength="1000000" required></textarea>
             </label>
+            <section class="email-compose-attachments" aria-label="Attachments">
+                <div class="email-compose-attachments-bar">
+                    <label class="email-attach-button">
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                            <path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"></path>
+                        </svg>
+                        <span>Attach files</span>
+                        <input id="compose-files" type="file" multiple>
+                    </label>
+                    <span class="email-compose-attachments-total" id="compose-attachment-total">Up to 10 files, 25 MB in total</span>
+                </div>
+                <ul class="email-compose-attachment-list" id="compose-attachment-list"></ul>
+            </section>
             <footer class="email-compose-footer">
                 <p id="compose-error" class="email-compose-error" role="alert"></p>
-                <button class="email-compose-button" type="submit">Send</button>
+                <button class="email-compose-button" id="compose-send" type="submit">Send</button>
             </footer>
         </form>
     </dialog>

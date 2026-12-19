@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"jaylub/internal/auth"
+	"jaylub/internal/views"
+	"log"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -56,7 +58,19 @@ type ChatService struct {
 	filesDir    string
 }
 
+// Settings serves the settings page with chat preferences only, for
+// subdomains where the typing test doesn't run.
 func Settings(authService *auth.Service) http.HandlerFunc {
+	return settingsHandler(authService, false)
+}
+
+// SettingsWithTyping serves the settings page with both the chat and the
+// typing test preferences, for the main site.
+func SettingsWithTyping(authService *auth.Service) http.HandlerFunc {
+	return settingsHandler(authService, true)
+}
+
+func settingsHandler(authService *auth.Service, typingSettings bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		user, ok := auth.UserFromContext(r.Context())
 		if !ok {
@@ -66,7 +80,9 @@ func Settings(authService *auth.Service) http.HandlerFunc {
 
 		switch r.Method {
 		case http.MethodGet:
-			renderer.Render(w, r, "settings")
+			renderer.RenderWith(w, r, "settings", func(data *views.PageData) {
+				data.TypingSettings = typingSettings
+			})
 		case http.MethodPost:
 			if err := r.ParseForm(); err != nil {
 				http.Error(w, "Bad Request", http.StatusBadRequest)
@@ -1139,6 +1155,8 @@ func (s *ChatService) cleanupExpired() error {
 	}
 
 	s.lastCleanup = now
+	// The database is already consistent at this point. Failing to delete a
+	// leftover file must not break chat requests, so only log it.
 	var cleanupErr error
 	for _, storedName := range expiredFiles {
 		path := filepath.Join(s.filesDir, filepath.Base(storedName))
@@ -1149,7 +1167,10 @@ func (s *ChatService) cleanupExpired() error {
 	if err := s.removeOrphanedExpiredFiles(cutoff); err != nil {
 		cleanupErr = errors.Join(cleanupErr, err)
 	}
-	return cleanupErr
+	if cleanupErr != nil {
+		log.Printf("chat attachment cleanup: %v", cleanupErr)
+	}
+	return nil
 }
 
 func (s *ChatService) removeOrphanedExpiredFiles(cutoff string) error {
@@ -1267,7 +1288,8 @@ func parseChatSubmission(w http.ResponseWriter, r *http.Request) (string, *chatU
 		var payload struct {
 			Message string `json:"message"`
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&payload); err != nil {
+		// 500 characters can take up to 6 bytes each once JSON-escaped.
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&payload); err != nil {
 			return "", nil, errors.New("Bad Request.")
 		}
 		return payload.Message, nil, nil

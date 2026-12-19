@@ -25,7 +25,10 @@ const musicUploadDir = "data/mp3s"
 
 func main() {
 	reader := bufio.NewReader(os.Stdin)
-	db, err := sql.Open("sqlite3", dbPath)
+	// Match the server's connection settings: enforce the schema's ON DELETE
+	// CASCADE rules (so removing a user also removes their game, chat and
+	// typing rows) and wait for the running server instead of failing.
+	db, err := sql.Open("sqlite3", "file:"+dbPath+"?_foreign_keys=on&_busy_timeout=5000")
 	if err != nil {
 		log.Fatal(err)
 	}

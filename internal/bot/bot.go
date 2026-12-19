@@ -342,6 +342,9 @@ func (b *Bot) handleLolEsports(ctx context.Context, ev *gateway.InteractionCreat
 		matchTitle := fmt.Sprintf("**%s**: %s vs %s", leagueName, team1, team2)
 
 		if event.State == "inProgress" {
+			if len(liveMatches) >= 10 {
+				continue
+			}
 			liveMatches = append(liveMatches, fmt.Sprintf("🔴 %s — [Watch Live](https://lolesports.com/live)", matchTitle))
 		} else if (event.State == "unstarted" || event.State == "scheduled") && t.After(pastCutoff) && t.Before(futureCutoff) {
 			if len(upcomingMatches) < 10 {
@@ -385,9 +388,23 @@ func (b *Bot) editResponse(ctx context.Context, ev *gateway.InteractionCreateEve
 	}
 
 	_, err := b.state.EditInteractionResponse(appID, ev.Token, api.EditInteractionResponseData{
-		Content: option.NewNullableString(content),
+		Content: option.NewNullableString(truncateDiscordMessage(content)),
+		// Never ping anyone: /type echoes user input, which could otherwise
+		// contain @everyone, @here or role mentions.
+		AllowedMentions: &api.AllowedMentions{Parse: []api.AllowedMentionType{}},
 	})
 	if err != nil {
 		log.Printf("Failed to edit interaction response: %v", err)
 	}
+}
+
+// discordMessageLimit is the maximum message content length Discord accepts.
+const discordMessageLimit = 2000
+
+func truncateDiscordMessage(content string) string {
+	runes := []rune(content)
+	if len(runes) <= discordMessageLimit {
+		return content
+	}
+	return string(runes[:discordMessageLimit-1]) + "…"
 }

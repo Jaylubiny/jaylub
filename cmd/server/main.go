@@ -8,11 +8,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"jaylub/internal/auth"
 	"jaylub/internal/bot"
+	"jaylub/internal/dashboard"
 	"jaylub/internal/email"
 	"jaylub/internal/music"
 	router "jaylub/internal/routers"
@@ -99,7 +101,7 @@ func run() error {
 	servers := []*http.Server{
 		newHTTPServer(":8080", basicRouter),
 		newHTTPServer(":8090", router.Company(authService)),
-		newHTTPServer(":9010", router.Email(emailService, authService)), // Dedicated Email Server
+		newEmailHTTPServer(router.Email(emailService, authService)), // Dedicated Email Server
 		newMusicHTTPServer(music.SiteAuthMiddleware(
 			authService.Middleware,
 			music.NewHandler(musicStore, "./data/mp3s", func(user music.User) views.PageData {
@@ -125,9 +127,14 @@ func run() error {
 		}(srv)
 	}
 
+	dashboardServer, closeDashboard := startDashboard(authService, musicStore, emailService)
+	defer closeDashboard()
+
 	go func() {
+		// A Discord outage or a bad bot token must not take the website down,
+		// so a bot failure is logged instead of stopping every HTTP server.
 		if err := discordBot.Start(ctx); err != nil && ctx.Err() == nil {
-			errCh <- fmt.Errorf("Discord bot runtime failure: %w", err)
+			log.Printf("Discord bot failed to start; the website keeps running: %v", err)
 		}
 	}()
 
@@ -147,7 +154,63 @@ func run() error {
 			runErr = errors.Join(runErr, fmt.Errorf("HTTP server %s shutdown failed: %w", srv.Addr, err))
 		}
 	}
+	if dashboardServer != nil {
+		if err := dashboardServer.Shutdown(shutdownCtx); err != nil {
+			log.Printf("dashboard shutdown failed: %v", err)
+		}
+	}
 	return runErr
+}
+
+// defaultDashboardAddr is the local admin dashboard's port. It is not in the
+// cloudflared ingress and refuses anything but local-network clients.
+const defaultDashboardAddr = ":9020"
+
+// startDashboard starts the local-network admin dashboard. Set DASHBOARD_ADDR
+// to change its address or to "off" to disable it. A dashboard problem is
+// logged and never stops the website.
+func startDashboard(authService *auth.Service, musicStore *music.Store, emailService *email.Service) (*http.Server, func()) {
+	addr := strings.TrimSpace(os.Getenv("DASHBOARD_ADDR"))
+	if addr == "" {
+		addr = defaultDashboardAddr
+	}
+	if strings.EqualFold(addr, "off") {
+		return nil, func() {}
+	}
+	store, err := dashboard.OpenStore("internal/database/dashboard.db")
+	if err != nil {
+		log.Printf("Dashboard disabled: %v", err)
+		return nil, func() {}
+	}
+	dash, err := dashboard.New(dashboard.Config{
+		UsersDB:        authService.DB(),
+		MusicDB:        musicStore.DB(),
+		MusicUploadDir: "./data/mp3s",
+		EmailDBPath:    "internal/database/emails.db",
+		Mail:           emailService,
+		DataDir:        "internal/database",
+		ExtraHosts:     strings.Split(os.Getenv("DASHBOARD_HOSTS"), ","),
+	}, store)
+	if err != nil {
+		store.Close()
+		log.Printf("Dashboard disabled: %v", err)
+		return nil, func() {}
+	}
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           dash.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+	go func() {
+		fmt.Println("Local dashboard running on " + addr + " (local network only)")
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Printf("Dashboard stopped; the website keeps running: %v", err)
+		}
+	}()
+	return srv, func() { store.Close() }
 }
 
 func newHTTPServer(addr string, handler http.Handler) *http.Server {
@@ -157,6 +220,19 @@ func newHTTPServer(addr string, handler http.Handler) *http.Server {
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
 		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+}
+
+// newEmailHTTPServer allows time for 25 MB attachment uploads from slow
+// connections and for relaying them to the email provider.
+func newEmailHTTPServer(handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              ":9010",
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       5 * time.Minute,
+		WriteTimeout:      6 * time.Minute,
 		IdleTimeout:       120 * time.Second,
 	}
 }

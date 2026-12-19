@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}} · Jaylub dashboard</title>
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+{{if .Admin}}
+<header class="topbar">
+  <div class="brand">Jaylub <span>local dashboard</span></div>
+  <nav>
+    <a href="/" {{if eq .Active "overview"}}aria-current="page"{{end}}>Overview</a>
+    <a href="/users" {{if or (eq .Active "users") (eq .Active "user")}}aria-current="page"{{end}}>Users</a>
+    <a href="/music" {{if eq .Active "music"}}aria-current="page"{{end}}>Music</a>
+    <a href="/site" {{if eq .Active "site"}}aria-current="page"{{end}}>Site tools</a>
+    <a href="/admins" {{if eq .Active "admins"}}aria-current="page"{{end}}>Admins</a>
+  </nav>
+  <form method="post" action="/logout" class="signout">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <span>{{.Admin}}</span>
+    <button type="submit" class="ghost">Sign out</button>
+  </form>
+</header>
+{{end}}
+<main class="{{if .Admin}}page{{else}}narrow{{end}}">
+  {{with .Flash}}<p class="flash{{if .Error}} is-error{{end}}" role="{{if .Error}}alert{{else}}status{{end}}">{{.Message}}</p>{{end}}
+  {{template "content" .}}
+</main>
+</body>
+</html>

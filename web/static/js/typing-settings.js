@@ -6,6 +6,7 @@
   const sizeOutput = settings.querySelector("[data-text-size-value]");
   const status = settings.querySelector("[data-settings-status]");
   const resetButton = settings.querySelector("[data-reset-size]");
+  const preview = settings.querySelector("[data-text-size-preview]");
   const defaultSize = 18;
 
   function readSavedSize() {
@@ -20,6 +21,7 @@
     sizeOutput.value = `${size} px`;
     sizeOutput.textContent = `${size} px`;
     document.documentElement.style.setProperty("--typing-text-size", `${size}px`);
+    if (preview) preview.style.fontSize = `${size}px`;
     try {
       localStorage.setItem("typingTextSize", String(size));
       status.textContent = "Text size saved for this browser.";

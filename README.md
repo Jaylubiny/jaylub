@@ -24,11 +24,14 @@ LATER ^
 
 WORKING ON ^
 
+jaylub.com (:8080)
 /
 /login
 /logout
+/about
 /me
-/settings
+/settings (chat and typing test settings)
+/terms
 /contacts
 /docs
 /documentation
@@ -41,12 +44,14 @@ WORKING ON ^
 /game/jaylive/run
 /game/jaylive/leaderboard
 /typing
+/typing/settings -> redirects to /settings#typing
 /api/typing/score
 /api/typing/leaderboard
 /api/typing/user-stats
 /wiki
 /wiki/C
 /wiki/jaylub
+/wiki/jaylub1
 /pages
 /pages/jayware
 /pages/jayware/download
@@ -62,10 +67,58 @@ WORKING ON ^
 /chat/messages
 /chat/send
 /chat/files/<attachment-id>
+/chat/gift-recipients
+/chat/gift
+/chat/gift/claim
 /static/<file>
 /web/static/<file>
+
+company.jaylub.com (:8090)
+/
+/about
+/terms
+/login
+/logout
+
+email.jaylub.com (:9010)
+/
+/about
+/me
+/settings (chat settings)
+/terms
+/contacts
+/docs
+/documentation
 /api/emails
-/api/send
+/api/emails/html?id=<email-id> (sanitized, sandboxed HTML view of a styled email)
+/api/emails/attachments/<attachment-id>
+/api/emails/read
+/api/emails/trash
+/api/emails/restore
+/api/emails/delete
+/api/send (JSON, or multipart form with up to 10 attachments, 25 MB in total)
+/api/webhooks/incoming (Cloudflare email worker and Resend webhooks)
+
+music.jaylub.com (:9000)
+/
+/api/songs
+/api/favorites
+/api/playlists
+/api/playlists/<id>
+/api/playlists/<id>/songs
+/api/upload
+/api/stream
+
+local network only, not in cloudflared (:9020)
+/ (admin dashboard overview)
+/users
+/user?name=<username>
+/music
+/site
+/admins
+/login
+/setup
+See deploy/README.md for the dashboard setup.
 
 DONE ^
 
@@ -82,10 +135,6 @@ TowerTrack - run tracker for the game The Tower with parsed info into spreadshee
 
 bot sending message when an update is pushed to prod (on command by the owner - preclik02)
 
-make dashboard on localhost port that is not published to the public
-
 make boxes that drop relics, which permanently upgrades. You can also trade the relics in the shop (gift them).
 
 make an irl turnament where people will get like a week or so to get the best run they can, with specific (new) character. Preferably after maps update, so harder enemies, weaker character and the best player wins like either financial support from our company or jaylive coins.
-
-file support on emais.

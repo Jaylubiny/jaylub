@@ -1,0 +1,80 @@
+{{define "content"}}
+{{$csrf := .CSRF}}
+{{with .Data.User}}
+<p><a href="/users">← All users</a></p>
+<h1>{{.Username}} {{if .Locked}}<span class="badge warn">locked out</span>{{end}}</h1>
+<div class="tiles">
+  <div class="tile"><span class="label">Joined</span><strong class="small">{{.CreatedAt}}</strong></div>
+  <div class="tile"><span class="label">Live sessions</span><strong>{{.ActiveSessions}}</strong></div>
+  <div class="tile"><span class="label">Gold</span><strong>{{.Gold}}</strong></div>
+  <div class="tile"><span class="label">Jaylive level</span><strong>{{.GameLevel}}</strong></div>
+  <div class="tile"><span class="label">Total kills</span><strong>{{.TotalKills}}</strong></div>
+  <div class="tile"><span class="label">Best WPM</span><strong>{{.TypingBestWPM}}</strong></div>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>Sign-in</h2>
+    <form method="post" action="/users/password" class="stack">
+      <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+      <label>New password <input name="password" type="password" autocomplete="new-password" required></label>
+      <button type="submit">Reset password</button>
+      <p class="hint">Also signs them out on every device.</p>
+    </form>
+    <div class="buttons">
+      <form method="post" action="/users/sessions">
+        <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+        <button type="submit" class="ghost">Sign out everywhere</button>
+      </form>
+      <form method="post" action="/users/unlock">
+        <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+        <button type="submit" class="ghost">Clear sign-in lockout</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Jaylive gold</h2>
+    <form method="post" action="/users/gold" class="stack">
+      <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+      <label>Amount <input name="amount" type="number" min="1" step="1" required></label>
+      <div class="buttons">
+        <button type="submit" name="direction" value="add">Give gold</button>
+        <button type="submit" name="direction" value="remove" class="ghost">Remove gold</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Jaylive leaderboard</h2>
+    <form method="post" action="/users/leaderboard" class="stack">
+      <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+      <label>Section
+        <select name="section">{{range $.Data.Sections}}<option value="{{.Key}}">{{.Name}}</option>{{end}}</select>
+      </label>
+      <button type="submit" class="ghost">Remove from this section</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Rename</h2>
+    <form method="post" action="/users/rename" class="stack">
+      <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+      <label>New username <input name="new_username" maxlength="64" required></label>
+      <button type="submit">Rename user</button>
+      <p class="hint">Updates their email address and game names too, like admin.go.</p>
+    </form>
+  </section>
+
+  <section class="card danger">
+    <h2>Remove user</h2>
+    <form method="post" action="/users/remove" class="stack">
+      <input type="hidden" name="csrf" value="{{$csrf}}"><input type="hidden" name="username" value="{{.Username}}">
+      <label>Type <code>{{.Username}}</code> to confirm <input name="confirm" autocomplete="off" required></label>
+      <button type="submit" class="danger">Remove user permanently</button>
+      <p class="hint">Deletes the account with its sessions, game progress, settings and typing scores.</p>
+    </form>
+  </section>
+</div>
+{{end}}
+{{end}}

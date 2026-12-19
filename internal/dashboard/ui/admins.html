@@ -1,0 +1,44 @@
+{{define "content"}}
+<h1>Dashboard admins</h1>
+<p class="muted">These accounts only open this dashboard. They are separate from website accounts.</p>
+<table>
+  <thead><tr><th>Username</th><th>Created (UTC)</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data.Admins}}
+  <tr>
+    <td>{{.Username}}{{if eq .ID $.Data.SelfID}} <span class="badge">you</span>{{end}}</td>
+    <td>{{.CreatedAt}}</td>
+    <td>{{if ne .ID $.Data.SelfID}}
+      <form method="post" action="/admins/remove" class="inline">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
+        <label class="check"><input type="checkbox" required> sure</label>
+        <button type="submit" class="danger small">Remove</button>
+      </form>
+    {{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+<div class="grid">
+  <section class="card">
+    <h2>Add a dashboard admin</h2>
+    <form method="post" action="/admins/add" class="stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Username <input name="username" maxlength="64" required></label>
+      <label>Password <span class="hint">at least 10 characters</span><input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+      <label>Repeat password <input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+      <button type="submit">Add admin</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Change your password</h2>
+    <form method="post" action="/admins/password" class="stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>New password <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+      <label>Repeat new password <input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+      <button type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+{{end}}

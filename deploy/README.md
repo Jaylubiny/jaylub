@@ -107,6 +107,33 @@ domain in Resend and publishing its verified MX record in DNS.
    for compatibility with the previous setup, so use the host firewall to
    restrict direct access to these ports and allow access through the tunnel.
 
+## Local admin dashboard
+
+The server also runs a private admin dashboard on port **9020**. It is
+deliberately **not** in the cloudflared config and must never be added there.
+It does in the browser what `go run admin.go` does in the terminal: manage
+users (add, rename, reset passwords, sign out, clear lockouts, gold,
+leaderboard sections, remove), the music library, chat history and
+leaderboards, and it shows site and server figures.
+
+- Open `http://<server LAN IP>:9020` from a device on the same network.
+- On first start the log prints a setup code
+  (`journalctl -u jaylub | grep "setup code"`). Use it to create the first
+  dashboard admin. Dashboard admins are stored in
+  `internal/database/dashboard.db` and are separate from website accounts.
+- Only loopback, private (192.168.x, 10.x, 172.16-31.x, IPv6 ULA) and
+  link-local clients are served. Requests carrying Cloudflare tunnel headers
+  are refused, and so are public host names, to stop DNS rebinding. To use a
+  custom LAN name with dots that doesn't end in `.lan`, `.local`, `.home`,
+  `.internal` or `.home.arpa`, list it in `DASHBOARD_HOSTS`.
+- It uses plain HTTP, so only use it on a network you trust, and keep port
+  9020 closed to the internet in the router and the host firewall, for example
+  `sudo ufw allow from 192.168.0.0/16 to any port 9020 proto tcp`.
+- `DASHBOARD_ADDR` changes the address (for example `127.0.0.1:9020` for
+  same-machine only); `DASHBOARD_ADDR=off` turns the dashboard off.
+- Every change made in the dashboard is recorded with the admin's name and
+  address, and shown under "Recent dashboard activity".
+
 ## Updating
 
 Pull the intended commit, run `go test ./...` and `go vet ./...`, rebuild the

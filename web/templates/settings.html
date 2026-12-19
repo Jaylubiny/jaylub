@@ -1,5 +1,6 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/settings.css">
+<link rel="stylesheet" href="/web/static/css/settings.css?v=2">
+{{if .TypingSettings}}<script src="/web/static/js/typing-settings.js?v=2" defer></script>{{end}}
 {{end}}
 
 {{define "content"}}
@@ -7,12 +8,20 @@
     <header class="settings-header">
         <p class="eyebrow">Profile settings</p>
         <h1>Settings</h1>
-        <p>Make the global chat feel more like yours. These preferences are saved to your account.</p>
+        <p>Make the chat and the typing test feel more like yours.</p>
+        <nav class="settings-jump" aria-label="Settings sections">
+            <a href="#chat">Chat</a>
+            <a href="#typing">Typing test</a>
+        </nav>
     </header>
 
     {{if eq .Query "1"}}<div class="settings-success" role="status">Your chat settings were saved.</div>{{end}}
 
-    <form class="settings-card" method="post" action="/settings">
+    <form class="settings-card" id="chat" method="post" action="/settings">
+        <div class="settings-card-heading">
+            <h2>Chat</h2>
+            <p>Saved to your account.</p>
+        </div>
         <fieldset>
             <legend>Chat preferences</legend>
             <label>
@@ -46,8 +55,36 @@
 
         <div class="settings-actions">
             <a href="/chat">Back to chat</a>
-            <button type="submit">Save settings</button>
+            <button type="submit">Save chat settings</button>
         </div>
     </form>
+
+    <section class="settings-card" id="typing" aria-labelledby="typing-settings-title"{{if .TypingSettings}} data-typing-settings{{end}}>
+        <div class="settings-card-heading">
+            <h2 id="typing-settings-title">Typing test</h2>
+            <p>Saved in this browser.</p>
+        </div>
+        {{if .TypingSettings}}
+        <fieldset>
+            <legend>Text</legend>
+            <div class="settings-range">
+                <label for="typing-text-size"><span>Typing text size</span></label>
+                <div class="settings-range-row">
+                    <input id="typing-text-size" type="range" min="1" max="25" step="1" value="18"
+                        data-text-size aria-describedby="typing-text-size-value">
+                    <output id="typing-text-size-value" for="typing-text-size" data-text-size-value>18 px</output>
+                </div>
+                <p class="settings-preview" data-text-size-preview>the quick brown fox jumps over the lazy dog</p>
+            </div>
+        </fieldset>
+        <p class="settings-note" data-settings-status role="status" aria-live="polite">Changes are saved automatically.</p>
+        <div class="settings-actions">
+            <a href="/typing">Back to typing test</a>
+            <button type="button" class="secondary" data-reset-size>Reset to default</button>
+        </div>
+        {{else}}
+        <p class="settings-note">Typing test settings are saved in the browser for the main site. Open Settings from the main site to change them.</p>
+        {{end}}
+    </section>
 </section>
 {{end}}

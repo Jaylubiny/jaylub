@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="card auth">
+  <h1>Jaylub dashboard</h1>
+  <p class="muted">Local network only. Sign in with a dashboard admin account (not a website account).</p>
+  <form method="post" action="/login" class="stack">
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{{end}}

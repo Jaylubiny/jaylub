@@ -178,13 +178,19 @@ func (s *JayliveService) BuyUpgrade(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = tx.Exec(`
+	// Guard on the balance and level that were checked above so that two
+	// concurrent purchases can never overspend gold or skip past a level cap.
+	result, err := tx.Exec(`
 		UPDATE game_profiles
 		SET gold = gold - ?, `+column+` = `+column+` + 1, username = ?, updated_at = ?
-		WHERE user_id = ?
-	`, cost, user.Username, time.Now().UTC().Format(time.RFC3339), user.ID)
+		WHERE user_id = ? AND gold >= ? AND `+column+` = ?
+	`, cost, user.Username, time.Now().UTC().Format(time.RFC3339), user.ID, cost, level)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	if updated, err := result.RowsAffected(); err != nil || updated != 1 {
+		http.Error(w, "Not enough gold.", http.StatusBadRequest)
 		return
 	}
 	if err := tx.Commit(); err != nil {
@@ -275,11 +281,18 @@ func (s *JayliveService) Character(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Not enough gold.", http.StatusBadRequest)
 			return
 		}
-		_, err = tx.Exec(`
+		var result sql.Result
+		result, err = tx.Exec(`
 			UPDATE game_profiles
 			SET gold = gold - ?, `+column+` = 1, selected_character = ?, username = ?, updated_at = ?
-			WHERE user_id = ?
-		`, cost, payload.Character, user.Username, time.Now().UTC().Format(time.RFC3339), user.ID)
+			WHERE user_id = ? AND gold >= ? AND `+column+` = 0
+		`, cost, payload.Character, user.Username, time.Now().UTC().Format(time.RFC3339), user.ID, cost)
+		if err == nil {
+			if updated, rowsErr := result.RowsAffected(); rowsErr != nil || updated != 1 {
+				http.Error(w, "Not enough gold.", http.StatusBadRequest)
+				return
+			}
+		}
 	case "select":
 		if payload.Character != "jaylub" && payload.Character != "goblin_jaylub" && payload.Character != "character3" && payload.Character != "bulvy_jaylub" {
 			http.Error(w, "Unknown character.", http.StatusBadRequest)

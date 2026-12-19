@@ -14,6 +14,11 @@ type Store struct {
 	db *sql.DB
 }
 
+// DB returns the music database, for the local admin dashboard.
+func (s *Store) DB() *sql.DB {
+	return s.db
+}
+
 func OpenStore(path string) (*Store, error) {
 	absolutePath, err := filepath.Abs(path)
 	if err != nil {

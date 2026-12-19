@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="heading">
+  <h1>Users <span class="count">{{.Data.Total}}</span></h1>
+  <form method="get" action="/users" class="search">
+    <input name="q" value="{{.Data.Query}}" placeholder="Search usernames" aria-label="Search usernames">
+    <button type="submit" class="ghost">Search</button>
+  </form>
+</div>
+<table>
+  <thead><tr><th>Username</th><th>Joined</th><th class="num">Sessions</th><th class="num">Gold</th><th class="num">Level</th><th class="num">Kills</th><th class="num">Chat</th><th class="num">Best WPM</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data.Users}}
+  <tr>
+    <td><a href="/user?name={{.Username}}">{{.Username}}</a>{{if .Locked}} <span class="badge warn">locked out</span>{{end}}</td>
+    <td class="nowrap">{{.CreatedAt}}</td>
+    <td class="num">{{.ActiveSessions}}</td><td class="num">{{.Gold}}</td><td class="num">{{.GameLevel}}</td>
+    <td class="num">{{.TotalKills}}</td><td class="num">{{.ChatMessages}}</td><td class="num">{{.TypingBestWPM}}</td>
+    <td><a class="button ghost small" href="/user?name={{.Username}}">Manage</a></td>
+  </tr>
+  {{else}}
+  <tr><td colspan="9" class="muted">No users found.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+
+<section class="card">
+  <h2>Add a user</h2>
+  <form method="post" action="/users/add" class="row">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>Username <input name="username" maxlength="64" required></label>
+    <label>Password <input name="password" type="password" autocomplete="new-password" required></label>
+    <button type="submit">Add user</button>
+  </form>
+</section>
+{{end}}

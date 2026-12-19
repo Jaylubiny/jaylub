@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card auth">
+  <h1>Set up the dashboard</h1>
+  <p class="muted">Create the first dashboard admin. The setup code is printed in the server log when the server starts.</p>
+  <form method="post" action="/setup" class="stack">
+    <label>Setup code <input name="code" autocomplete="off" required autofocus></label>
+    <label>Admin username <input name="username" autocomplete="username" maxlength="64" required></label>
+    <label>Password <span class="hint">at least 10 characters</span><input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <label>Repeat password <input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="72" required></label>
+    <button type="submit">Create admin</button>
+  </form>
+</section>
+{{end}}

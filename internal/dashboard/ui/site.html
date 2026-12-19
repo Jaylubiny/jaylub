@@ -1,0 +1,23 @@
+{{define "content"}}
+<h1>Site tools</h1>
+<div class="grid">
+  <section class="card danger">
+    <h2>Clear chat history</h2>
+    <p class="muted">Deletes every message in the global chat.</p>
+    <form method="post" action="/site/chat" class="stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Type <code>DELETE</code> to confirm <input name="confirm" autocomplete="off" required></label>
+      <button type="submit" class="danger">Delete all chat messages</button>
+    </form>
+  </section>
+  <section class="card danger">
+    <h2>Reset Jaylive leaderboards</h2>
+    <p class="muted">Clears every leaderboard and resets everyone's level and total kills. Gold and upgrades stay.</p>
+    <form method="post" action="/site/leaderboards" class="stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label>Type <code>RESET</code> to confirm <input name="confirm" autocomplete="off" required></label>
+      <button type="submit" class="danger">Reset leaderboards</button>
+    </form>
+  </section>
+</div>
+{{end}}

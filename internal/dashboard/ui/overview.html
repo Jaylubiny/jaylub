@@ -1,0 +1,37 @@
+{{define "content"}}
+{{with .Data.Stats}}
+<h1>Overview</h1>
+<div class="tiles">
+  <div class="tile"><span class="label">Users</span><strong>{{.Users}}</strong><span class="sub">{{.NewUsers7d}} new this week</span></div>
+  <div class="tile"><span class="label">Signed in</span><strong>{{.ActiveSessions}}</strong><span class="sub">users with a live session</span></div>
+  <div class="tile"><span class="label">Locked out</span><strong>{{.LockedOut}}</strong><span class="sub">after failed sign-ins</span></div>
+  <div class="tile"><span class="label">Chat messages</span><strong>{{.ChatMessages}}</strong><span class="sub">{{.ChatMessages24h}} in the last 24 h</span></div>
+  <div class="tile"><span class="label">Typing tests</span><strong>{{.TypingTests}}</strong><span class="sub">{{.TypingTests24h}} in the last 24 h</span></div>
+  <div class="tile"><span class="label">Jaylive players</span><strong>{{.JaylivePlayers}}</strong><span class="sub">{{.JayliveGold}} gold in total</span></div>
+  <div class="tile"><span class="label">Music tracks</span><strong>{{.Tracks}}</strong><span class="sub">{{bytes .MusicBytes}} of MP3s</span></div>
+  {{with .Mail}}
+  <div class="tile"><span class="label">Email</span><strong>{{.Inbox}}</strong><span class="sub">in inboxes · {{.Received24h}} received in 24 h</span></div>
+  <div class="tile"><span class="label">Email attachments</span><strong>{{.Attachments}}</strong><span class="sub">{{bytes .AttachmentBytes}} · {{.Sent}} sent · {{.Trash}} in trash</span></div>
+  {{end}}
+</div>
+{{if .MailError}}<p class="flash is-error">Email figures are unavailable: {{.MailError}}</p>{{end}}
+
+<h2>Server</h2>
+<div class="tiles">
+  <div class="tile"><span class="label">Uptime</span><strong>{{.Uptime}}</strong><span class="sub">since {{.StartedAt}}</span></div>
+  <div class="tile"><span class="label">Memory</span><strong>{{bytes .MemoryBytes}}</strong><span class="sub">{{.Goroutines}} goroutines</span></div>
+  <div class="tile"><span class="label">Site data</span><strong>{{bytes .DataBytes}}</strong><span class="sub">databases and uploads</span></div>
+  {{if .DiskKnown}}<div class="tile"><span class="label">Disk free</span><strong>{{bytes .DiskFree}}</strong><span class="sub">of {{bytes .DiskTotal}}</span></div>{{end}}
+</div>
+{{end}}
+
+<h2>Recent dashboard activity</h2>
+{{if .Data.Audit}}
+<table>
+  <thead><tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>From</th></tr></thead>
+  <tbody>
+  {{range .Data.Audit}}<tr><td class="nowrap">{{.CreatedAt}}</td><td>{{.Admin}}</td><td>{{.Action}}</td><td>{{.RemoteIP}}</td></tr>{{end}}
+  </tbody>
+</table>
+{{else}}<p class="muted">Nothing yet.</p>{{end}}
+{{end}}
