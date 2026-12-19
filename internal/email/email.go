@@ -143,11 +143,18 @@ func New(dbPath, resendAPIKey, _ string, webhookSecret string) (*Service, error)
 		return nil, err
 	}
 
-	db, err := sql.Open("sqlite3", dbPath)
+	// Normal requests wait up to 5 s for another connection's lock.
+	db, err := sql.Open("sqlite3", "file:"+dbPath+"?_busy_timeout=5000")
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
+	// Upgrading an older database at startup needs a write lock, so give a
+	// previous server instance or an admin tool longer to let go of it.
+	if _, err := db.Exec(fmt.Sprintf("PRAGMA busy_timeout = %d", startupBusyTimeout.Milliseconds())); err != nil {
+		_ = db.Close()
+		return nil, lockedDatabaseError(dbPath, err)
+	}
 
 	resendClient := &http.Client{Timeout: 20 * time.Second}
 	// Uploading up to ~34 MB of base64 attachments needs more time.
@@ -171,7 +178,7 @@ func New(dbPath, resendAPIKey, _ string, webhookSecret string) (*Service, error)
 	}
 	if err := service.initSchema(); err != nil {
 		_ = db.Close()
-		return nil, err
+		return nil, lockedDatabaseError(dbPath, err)
 	}
 	if err := os.Chmod(dbPath, 0600); err != nil {
 		_ = db.Close()
@@ -180,12 +187,29 @@ func New(dbPath, resendAPIKey, _ string, webhookSecret string) (*Service, error)
 	deleted, err := service.PurgeExpiredEmails()
 	if err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("purge expired email during startup: %w", err)
+		return nil, fmt.Errorf("purge expired email during startup: %w", lockedDatabaseError(dbPath, err))
+	}
+	if _, err := db.Exec("PRAGMA busy_timeout = 5000"); err != nil {
+		_ = db.Close()
+		return nil, err
 	}
 	if deleted > 0 {
 		log.Printf("email retention cleanup permanently deleted %d expired messages during startup", deleted)
 	}
 	return service, nil
+}
+
+// startupBusyTimeout is how long startup waits for another process's lock.
+var startupBusyTimeout = 30 * time.Second
+
+// lockedDatabaseError explains the usual causes when SQLite reports a lock.
+func lockedDatabaseError(dbPath string, err error) error {
+	if err == nil || !strings.Contains(err.Error(), "database is locked") {
+		return err
+	}
+	return fmt.Errorf("%s is locked by another process (%w). Make sure no other Jaylub server is running "+
+		"(systemctl status jaylub; pgrep -af jaylub-server), close any SQLite tool that has the file open "+
+		"(sudo fuser -v %s), and keep internal/database on a local disk, not a network share", dbPath, err, dbPath)
 }
 
 func NewWithSender(dbPath string, sender Sender, webhookSecret string) (*Service, error) {

@@ -76,16 +76,26 @@ func (s *Server) guard(next http.Handler) http.Handler {
 		header.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 		header.Set("X-Frame-Options", "DENY")
 		header.Set("X-Content-Type-Options", "nosniff")
-		header.Set("Referrer-Policy", "no-referrer")
+		// "same-origin" (not "no-referrer") so the browser keeps sending a real
+		// Origin header on the dashboard's own form posts; other sites still
+		// receive no referrer.
+		header.Set("Referrer-Policy", "same-origin")
 		header.Set("Cache-Control", "no-store")
 		header.Set("X-Robots-Tag", "noindex, nofollow")
 		next.ServeHTTP(w, r)
 	})
 }
 
-// sameOrigin rejects cross-site form posts. Browsers send Origin on POST; the
-// Referer is checked when an older client leaves Origin out.
+// sameOrigin rejects cross-site form posts. Modern browsers send
+// Sec-Fetch-Site, which a web page cannot forge; otherwise Origin, or the
+// Referer when an older client leaves Origin out, must match this host.
 func sameOrigin(r *http.Request) bool {
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "same-origin":
+		return true
+	case "same-site", "cross-site":
+		return false
+	}
 	source := r.Header.Get("Origin")
 	if source == "" || source == "null" {
 		source = r.Header.Get("Referer")
