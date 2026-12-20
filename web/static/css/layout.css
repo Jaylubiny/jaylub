@@ -3,15 +3,15 @@
 }
 
 :root {
-  --bg: #050505;
-  --bg-soft: #0a0a0a;
-  --card: #111111;
-  --text: #f5f3ff;
-  --muted: #a1a1aa;
-  --accent: #8b5cf6;
-  --accent-2: #a855f7;
-  --accent-glow: rgba(139, 92, 246, 0.35);
-  --border-purple: rgba(139, 92, 246, 0.15);
+  --bg: var(--c-bg);
+  --bg-soft: var(--c-bg);
+  --card: var(--c-bg-2);
+  --text: var(--c-text);
+  --muted: var(--c-muted);
+  --accent: var(--c-accent);
+  --accent-2: var(--c-accent-strong);
+  --accent-glow: rgba(var(--c-accent-strong-rgb), 0.35);
+  --border-accent: rgba(var(--c-accent-strong-rgb), 0.15);
 }
 
 
@@ -24,8 +24,8 @@
 
 body {
   background:
-    radial-gradient(circle at var(--cursor-x, 50%) var(--cursor-y, -10%), rgba(139, 92, 246, 0.24), transparent 46rem),
-    linear-gradient(180deg, #0a0a0a, var(--bg));
+    radial-gradient(circle at var(--cursor-x, 50%) var(--cursor-y, -10%), rgba(var(--c-accent-strong-rgb), 0.24), transparent 46rem),
+    linear-gradient(180deg, var(--c-bg), var(--bg));
   color: var(--text);
   min-height: 100vh;
   display: flex;
@@ -38,9 +38,9 @@ nav {
   justify-content: space-between;
   gap: 20px;
   padding: 16px 24px;
-  background: rgba(5, 5, 5, 0.86);
+  background: rgba(var(--c-bg-rgb), 0.86);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-purple);
+  border-bottom: 1px solid var(--border-accent);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -77,15 +77,15 @@ nav a:hover {
   min-height: 40px;
   padding: 4px 12px 4px 4px;
   color: var(--text);
-  background: rgba(17, 17, 17, 0.86);
-  border: 1px solid var(--border-purple);
+  background: rgba(var(--c-bg-2-rgb), 0.86);
+  border: 1px solid var(--border-accent);
   border-radius: 999px;
   cursor: pointer;
   font-weight: 600;
 }
 
 .profile-button:hover {
-  border-color: rgba(139, 92, 246, 0.5);
+  border-color: rgba(var(--c-accent-strong-rgb), 0.5);
   box-shadow: 0 0 22px var(--accent-glow);
 }
 
@@ -115,7 +115,7 @@ nav a:hover {
   width: min(320px, calc(100vw - 32px));
   padding: 10px;
   background: var(--card);
-  border: 1px solid var(--border-purple);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
   box-shadow: 0 14px 45px rgba(0, 0, 0, 0.45);
 }
@@ -139,7 +139,7 @@ nav a:hover {
 
 .user-dropdown button:hover {
   color: var(--accent);
-  background: rgba(139, 92, 246, 0.12);
+  background: rgba(var(--c-accent-strong-rgb), 0.12);
 }
 
 .profile-settings-link {
@@ -148,10 +148,10 @@ nav a:hover {
   margin-bottom: 12px;
   padding: 11px 13px;
   color: #fff !important;
-  background: linear-gradient(135deg, #24113f, #3b1d68);
-  border: 1px solid var(--theme-purple-2);
+  background: linear-gradient(135deg, var(--c-surface-3), var(--c-accent-deep));
+  border: 1px solid var(--theme-accent-2);
   border-radius: 9px;
-  box-shadow: 0 0 20px rgba(76, 29, 149, 0.28);
+  box-shadow: 0 0 20px rgba(var(--c-accent-rgb), 0.28);
   font-weight: 800;
   text-align: center;
   text-decoration: none;
@@ -159,8 +159,8 @@ nav a:hover {
 
 .profile-settings-link:hover {
   color: #fff !important;
-  background: linear-gradient(135deg, #3b1d68, #54278f);
-  box-shadow: 0 0 28px rgba(76, 29, 149, 0.45);
+  background: linear-gradient(135deg, var(--c-accent-deep), var(--c-accent));
+  box-shadow: 0 0 28px rgba(var(--c-accent-rgb), 0.45);
   transform: translateY(-1px);
 }
 
@@ -174,8 +174,8 @@ nav a:hover {
 .profile-stat {
   min-width: 0;
   padding: 10px;
-  background: rgba(10, 10, 10, 0.76);
-  border: 1px solid rgba(139, 92, 246, 0.15);
+  background: rgba(var(--c-bg-rgb), 0.76);
+  border: 1px solid rgba(var(--c-accent-strong-rgb), 0.15);
   border-radius: 10px;
 }
 
@@ -202,10 +202,10 @@ main {
   max-width: 900px;
   margin: 40px auto;
   padding: 24px;
-  background: rgba(10, 10, 10, 0.78);
-  border: 1px solid var(--border-purple);
+  background: rgba(var(--c-bg-rgb), 0.78);
+  border: 1px solid var(--border-accent);
   border-radius: 16px;
-  box-shadow: 0 18px 60px rgba(0,0,0,0.5), 0 0 45px rgba(139, 92, 246, 0.08);
+  box-shadow: 0 18px 60px rgba(0,0,0,0.5), 0 0 45px rgba(var(--c-accent-strong-rgb), 0.08);
 }
 
 h1, h2, h3 {
@@ -227,7 +227,7 @@ p {
     margin-top: auto;
     text-align: center;
     padding: 20px;
-    color: #64748b;
+    color: var(--c-muted-2);
 }
 
 @media (max-width: 640px) {

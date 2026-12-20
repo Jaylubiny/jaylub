@@ -20,24 +20,33 @@ document.addEventListener("DOMContentLoaded", () => {
     const dropdown = document.querySelector("[data-user-dropdown]");
 
     if (menu && button && dropdown) {
+        // Animations come from motion.js (window.JaylubMotion); without it this is instant.
+        const isOpen = () => !dropdown.hidden && !window.JaylubMotion?.isClosing(dropdown);
+
+        const openDropdown = () => {
+            if (window.JaylubMotion) window.JaylubMotion.show(dropdown, "pop");
+            else dropdown.hidden = false;
+            button.setAttribute("aria-expanded", "true");
+        };
+
+        const closeDropdown = () => {
+            if (!isOpen()) return;
+            if (window.JaylubMotion) window.JaylubMotion.hide(dropdown, "pop-out");
+            else dropdown.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+        };
+
         button.addEventListener("click", () => {
-            const isOpen = !dropdown.hidden;
-            dropdown.hidden = isOpen;
-            button.setAttribute("aria-expanded", String(!isOpen));
+            if (isOpen()) closeDropdown();
+            else openDropdown();
         });
 
         document.addEventListener("click", (event) => {
-            if (!menu.contains(event.target)) {
-                dropdown.hidden = true;
-                button.setAttribute("aria-expanded", "false");
-            }
+            if (!menu.contains(event.target)) closeDropdown();
         });
 
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                dropdown.hidden = true;
-                button.setAttribute("aria-expanded", "false");
-            }
+            if (event.key === "Escape") closeDropdown();
         });
     }
 });

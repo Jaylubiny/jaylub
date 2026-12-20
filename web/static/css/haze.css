@@ -1,0 +1,362 @@
+/* haze.css: the site's "Haze" design layer: frosted, blurry, slightly imperfect.
+ *
+ * Load order (layout.html, login.html): palette.css → page CSS → theme.css → atelier.css
+ * → haze.css → motion.css. Colors come only from palette.css tokens. Behavior is untouched:
+ * this file restyles; haze.js only adds cosmetic interaction (tilt, light, ink, magnet).
+ *
+ * Sections:
+ *   1. Tokens                     6. Headings (ink bleed)
+ *   2. Background field (blobs)   7. Buttons, inputs, links
+ *   3. Cursor light + click ink   8. Blurry scroll reveal
+ *   4. Frosted chrome (nav, main) 9. Game page, small screens, reduced motion
+ *   5. Cards (glass, tilt, uneven)
+ *
+ * "Imperfect" on purpose: haze.js gives each card its own uneven corner radii
+ * (--haze-radius) and a tiny resting tilt (--haze-tilt), so no two cards match.
+ * The Jaylive game (.survivor-shell) is never touched.
+ */
+
+/* 1. Tokens ------------------------------------------------------------------------- */
+:root {
+  --haze-glass: rgba(var(--c-surface-rgb), 0.32);
+  --haze-glass-strong: rgba(var(--c-bg-2-rgb), 0.4);
+  --haze-edge: rgba(var(--c-text-rgb), 0.09);
+  --haze-edge-hot: rgba(var(--c-accent-strong-rgb), 0.45);
+  --haze-blur: 22px;
+  --haze-radius-main: 34px 22px 40px 26px / 26px 36px 24px 38px;
+  --haze-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 2. Background field: big soft color blobs drifting behind everything --------------- */
+html body {
+  background: var(--c-bg) !important;
+}
+
+.haze-field {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.haze-blob {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 46% 54% 61% 39% / 42% 47% 53% 58%;
+  background: radial-gradient(circle at 40% 40%, var(--tint), transparent 68%);
+  filter: blur(60px);
+  opacity: var(--alpha);
+  will-change: transform;
+}
+
+.haze-blob:nth-child(1) { --size: 56vmax; --tint: rgba(var(--c-accent-rgb), 0.9);        --alpha: 0.55; top: -18vmax; left: -12vmax; }
+.haze-blob:nth-child(2) { --size: 44vmax; --tint: rgba(var(--c-gold-rgb), 0.8);          --alpha: 0.34; top: 30vh;    right: -16vmax; }
+.haze-blob:nth-child(3) { --size: 50vmax; --tint: rgba(var(--c-accent-deep-rgb), 1);     --alpha: 0.7;  bottom: -24vmax; left: 18vw; }
+.haze-blob:nth-child(4) { --size: 30vmax; --tint: rgba(var(--c-accent-strong-rgb), 0.9); --alpha: 0.3;  top: 8vh;     left: 46vw; }
+
+/* atelier's grain stays (it makes the blur feel less "perfect"); particles get softer. */
+html body .ambient-canvas {
+  opacity: 0.3;
+  filter: blur(0.6px);
+}
+
+/* 3. Cursor light + click ink (elements created by haze.js) -------------------------- */
+.haze-light {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--c-accent-strong-rgb), 0.16), transparent 62%);
+  opacity: 0;
+  transition: opacity 600ms ease;
+  will-change: translate;
+}
+
+.haze-light.is-on {
+  opacity: 1;
+}
+
+.haze-ink {
+  position: fixed;
+  z-index: 2000;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
+  pointer-events: none;
+  border-radius: 48% 52% 44% 56% / 55% 45% 55% 45%;
+  background: radial-gradient(circle, rgba(var(--c-accent-strong-rgb), 0.55), rgba(var(--c-gold-rgb), 0.18) 55%, transparent 70%);
+  filter: blur(9px);
+  animation: haze-ink 700ms var(--haze-ease) forwards;
+}
+
+/* 4. Frosted chrome --------------------------------------------------------------- */
+html body > nav {
+  background: rgba(var(--c-bg-rgb), 0.42) !important;
+  border-bottom: 1px solid var(--haze-edge) !important;
+  backdrop-filter: blur(var(--haze-blur)) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(var(--haze-blur)) saturate(150%);
+}
+
+html body > nav .nav-links a {
+  transition: color 200ms ease, filter 260ms ease, opacity 260ms ease;
+}
+
+/* Hovering one link softly defocuses the others. */
+html body > nav .nav-links:hover a:not(:hover) {
+  opacity: 0.55;
+  filter: blur(0.8px);
+}
+
+html body > nav :is(.profile-button, .sound-toggle),
+html body > :is(.sound-toggle, .profile-login) {
+  background: rgba(var(--c-surface-rgb), 0.45) !important;
+  border: 1px solid var(--haze-edge) !important;
+  backdrop-filter: blur(14px) !important;
+}
+
+html body .user-dropdown {
+  background: rgba(var(--c-bg-2-rgb), 0.62) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: 22px 16px 24px 18px !important;
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+
+/* main: a big pane of frosted glass the blobs glow through. */
+html body > main:not(.login-shell) {
+  background: var(--haze-glass-strong) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: var(--haze-radius-main) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px rgba(var(--c-text-rgb), 0.06) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+}
+
+html body.login-page .login-panel {
+  background: var(--haze-glass-strong) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: var(--haze-radius-main) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+}
+
+/* 5. Cards: translucent, uneven corners, pointer tilt + spotlight ------------------- */
+/* Same list haze.js uses (HAZE_CARDS). Big app containers (chat, email) and the colored
+ * .warning-box are excluded so their own looks survive. */
+html body > main :is(.cards > *, .card, .link-card, .feature-card, .section-panel, .contact-card,
+  .contribution-card, .about-block, .about-text, .about-me, .skill, .activity-panel,
+  .project-section, .wiki-hero, .wiki-box, .doc-card, .info-card,
+  .service-card, .bot-card, .note-card):not(.survivor-shell *) {
+  background:
+    radial-gradient(380px circle at var(--mx, 30%) var(--my, -20%), rgba(var(--c-accent-strong-rgb), var(--spot, 0.07)), transparent 62%),
+    var(--haze-glass) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: var(--haze-radius, 24px 16px 28px 18px) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32) !important;
+  transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg))
+    rotate(var(--haze-tilt, 0deg)) translateY(var(--lift, 0px)) !important;
+  transition:
+    transform 500ms var(--haze-ease),
+    opacity 500ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    background-color 300ms ease !important;
+}
+
+html body > main :is(.cards > *, .card, .link-card, .feature-card, .section-panel, .contact-card,
+  .contribution-card, .about-block, .about-text, .about-me, .skill, .activity-panel,
+  .project-section, .wiki-hero, .wiki-box, .doc-card, .info-card,
+  .service-card, .bot-card, .note-card):not(.survivor-shell *):is(:hover, :focus-within, .is-haze-active) {
+  --lift: -5px;
+  --spot: 0.2;
+  border-color: var(--haze-edge-hot) !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42), 0 0 46px rgba(var(--c-accent-strong-rgb), 0.16) !important;
+}
+
+/* While the pointer drives the tilt, follow it quickly instead of easing slowly. */
+html body > main .is-haze-active {
+  transition-duration: 120ms, 500ms, 300ms, 300ms, 300ms !important;
+}
+
+/* Siblings in a card grid go slightly out of focus while one is hovered. */
+@media (hover: hover) {
+  html body > main .cards:has(> :hover) > :not(:hover) {
+    filter: blur(1.2px) saturate(0.8);
+    opacity: 0.72;
+  }
+
+  html body > main .cards > * {
+    transition: transform 500ms var(--haze-ease), filter 300ms ease, opacity 300ms ease,
+      border-color 300ms ease, box-shadow 300ms ease !important;
+  }
+}
+
+/* Chat channel tabs: the strip is a <nav>, so it inherits the site top bar's square dark
+ * band from layout.css/theme.css. Give it the frosted, uneven card shape instead. */
+html body > main nav.chat-channel-tabs {
+  padding: 10px 12px;
+  background: rgba(var(--c-surface-rgb), 0.32) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: 20px 14px 22px 13px / 16px 22px 14px 20px !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* 6. Headings: ink bleed, a little crooked ---------------------------------------- */
+html body > main :is(h1, .logo):not(.survivor-shell *) {
+  text-shadow:
+    2px 3px 18px rgba(var(--c-accent-rgb), 0.55),
+    -1px 0 1px rgba(var(--c-gold-rgb), 0.25) !important;
+  rotate: var(--haze-h-tilt, -0.6deg);
+}
+
+html body > main h2:not(.survivor-shell *) {
+  text-shadow: 1px 2px 14px rgba(var(--c-accent-rgb), 0.4) !important;
+  rotate: var(--haze-h-tilt, 0.4deg);
+}
+
+/* 7. Buttons, inputs, links ------------------------------------------------------- */
+/* Primary buttons (and the dropdown's Settings link, which should feel like Logout): soft
+ * blurred halo on hover; haze.js adds the magnetic pull via `translate`. */
+html body :is(.action-button, .btn, .home-button, .login-submit, .chat-form button,
+  .card button, button[type="submit"], button[type="button"], .profile-settings-link):not(.profile-button, .survivor-shell *) {
+  border-radius: 16px 12px 18px 11px !important;
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate 380ms var(--haze-ease), transform 0.18s ease, box-shadow 0.25s ease,
+    background 0.25s ease, border-color 0.25s ease !important;
+}
+
+html body :is(.action-button, .btn, .home-button, .login-submit, .chat-form button,
+  .card button, button[type="submit"], button[type="button"], .profile-settings-link):not(.profile-button, .survivor-shell *):hover {
+  box-shadow: 0 14px 34px rgba(var(--c-accent-rgb), 0.38), 0 0 0 4px rgba(var(--c-accent-strong-rgb), 0.08) !important;
+}
+
+html body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea):not(.survivor-shell *) {
+  background: rgba(var(--c-bg-rgb), 0.45) !important;
+  border: 1px solid var(--haze-edge) !important;
+  border-radius: 14px 10px 15px 11px !important;
+  backdrop-filter: blur(8px);
+  transition: border-color 220ms ease, box-shadow 320ms ease, background-color 220ms ease;
+}
+
+/* Inputs inside their own framed wrapper (mail search) stay frameless. */
+html body .email-search input:not(#haze-x) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+html body :is(input, select, textarea):not(.survivor-shell *):focus {
+  background: rgba(var(--c-bg-rgb), 0.65) !important;
+  border-color: var(--haze-edge-hot) !important;
+  box-shadow: 0 0 0 4px rgba(var(--c-accent-strong-rgb), 0.12), 0 0 28px rgba(var(--c-accent-strong-rgb), 0.2) !important;
+  outline: none;
+}
+
+html body > main a:not([class]) {
+  text-decoration-color: rgba(var(--c-accent-strong-rgb), 0.45);
+  transition: text-shadow 260ms ease, color 200ms ease;
+}
+
+html body > main a:not([class]):hover {
+  text-shadow: 0 0 14px rgba(var(--c-accent-strong-rgb), 0.7);
+}
+
+/* 8. Blurry scroll reveal: things come into focus as they appear ------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready [data-reveal]:not(.is-revealed) {
+    filter: blur(10px);
+  }
+
+  .motion-ready [data-reveal].is-revealed {
+    animation-name: haze-focus-in;
+  }
+
+  html body > main {
+    animation-name: haze-focus-in;
+  }
+
+  .haze-blob:nth-child(1) { animation: haze-drift-a 34s ease-in-out infinite alternate; }
+  .haze-blob:nth-child(2) { animation: haze-drift-b 41s ease-in-out infinite alternate; }
+  .haze-blob:nth-child(3) { animation: haze-drift-c 29s ease-in-out infinite alternate; }
+  .haze-blob:nth-child(4) { animation: haze-drift-b 23s ease-in-out -8s infinite alternate-reverse; }
+}
+
+@keyframes haze-focus-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    translate: 0 var(--motion-reveal-distance, 18px);
+  }
+}
+
+@keyframes haze-ink {
+  from {
+    opacity: 0.9;
+    transform: scale(0.25) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3) rotate(40deg);
+  }
+}
+
+@keyframes haze-drift-a {
+  to { transform: translate(14vw, 10vh) rotate(40deg) scale(1.12); }
+}
+
+@keyframes haze-drift-b {
+  to { transform: translate(-12vw, -14vh) rotate(-30deg) scale(0.9); }
+}
+
+@keyframes haze-drift-c {
+  to { transform: translate(10vw, -8vh) rotate(25deg) scale(1.15); }
+}
+
+/* Game page: keep the frame cheap while the canvas renders every frame. A blurred
+ * backdrop over moving blobs would be recomputed each frame and cost game FPS on phones. */
+html body:has(.survivor-shell) .haze-blob {
+  animation-play-state: paused !important;
+}
+
+html body:has(.survivor-shell) > main {
+  background: rgba(var(--c-bg-2-rgb), 0.82) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+}
+
+/* 9. Small screens / reduced motion -------------------------------------------------- */
+@media (max-width: 760px) {
+  :root {
+    --haze-blur: 14px;
+    --haze-radius-main: 26px 18px 30px 20px / 20px 28px 18px 30px;
+  }
+
+  .haze-blob {
+    filter: blur(44px);
+  }
+
+  .haze-blob:nth-child(4) {
+    display: none;
+  }
+
+  html body > main:not(.login-shell),
+  html body.login-page .login-panel {
+    backdrop-filter: blur(18px) saturate(130%) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haze-light,
+  .haze-ink {
+    display: none;
+  }
+}

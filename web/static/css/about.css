@@ -9,12 +9,12 @@ main {
 .about-spotlight {
     margin: 12px auto 26px;
     background:
-        linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.82)),
-        rgba(17, 24, 39, 0.72);
+        linear-gradient(135deg, rgba(var(--c-gold-rgb), 0.12), rgba(var(--c-surface-2-rgb), 0.82)),
+        rgba(var(--c-surface-2-rgb), 0.72);
 }
 
 .about-spotlight a {
-    color: #38bdf8;
+    color: var(--c-gold);
     font-weight: 800;
     text-decoration: none;
 }
@@ -44,7 +44,7 @@ main {
 .about-page .card:hover {
     transform: translateY(-4px);
     border-color: var(--line-strong);
-    box-shadow: 0 16px 36px rgba(56, 189, 248, 0.12);
+    box-shadow: 0 16px 36px rgba(var(--c-gold-rgb), 0.12);
 }
 
 .about-page .card h2 {

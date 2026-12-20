@@ -1,0 +1,126 @@
+/* motion.css: site-wide animation layer, loaded from layout.html and login.html.
+ *
+ * - Page enter: nav drops in, main content fades up.
+ * - Scroll reveal: elements tagged [data-reveal] by motion.js fade/slide in when they
+ *   enter the viewport, staggered via --reveal-delay.
+ * - Micro-interactions: nav underline, button press, plain-link underline.
+ * - Interaction animations (chat tabs, email reader, profile dropdown) are played from JS
+ *   through window.JaylubMotion in motion.js; presets live there.
+ *
+ * Rules:
+ * - Only opacity, `translate` and `scale` are animated. Individual transform properties
+ *   are used (not `transform`) so per-page rotations and hover lifts keep working.
+ * - Everything sits behind `prefers-reduced-motion: no-preference`; atelier.css also
+ *   shortens all motion to ~0 for users who ask for reduced motion.
+ * - Hidden-until-revealed states require html.motion-ready (set by motion.js), so
+ *   content is always visible if JavaScript fails.
+ * - Add [data-motion-skip] to any element to opt it (and its children) out of reveals.
+ */
+
+:root {
+  --motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-fast: 160ms;
+  --motion-base: 420ms;
+  --motion-slow: 620ms;
+  --motion-reveal-distance: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Page enter ---------- */
+  body > nav {
+    animation: motion-drop-in var(--motion-base) var(--motion-ease-out) backwards;
+  }
+
+  body > main {
+    animation: motion-fade-up var(--motion-slow) var(--motion-ease-out) 60ms backwards;
+  }
+
+  /* ---------- Scroll reveal ---------- */
+  .motion-ready [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+  }
+
+  .motion-ready [data-reveal].is-revealed {
+    /* `backwards` only: once finished, the element's own transform/hover rules apply. */
+    animation: motion-fade-up var(--motion-slow) var(--motion-ease-out) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .motion-ready [data-reveal="pop"].is-revealed {
+    animation-name: motion-pop-in;
+  }
+
+  /* ---------- Nav links: sliding underline ---------- */
+  body > nav .nav-links a {
+    position: relative;
+  }
+
+  body > nav .nav-links a::after {
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    height: 2px;
+    content: "";
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.8;
+    scale: 0 1;
+    transform-origin: right center;
+    transition: scale 260ms var(--motion-ease-out);
+  }
+
+  body > nav .nav-links a:hover::after,
+  body > nav .nav-links a:focus-visible::after {
+    scale: 1 1;
+    transform-origin: left center;
+  }
+
+  /* ---------- Profile dropdown ---------- */
+  /* Open/close animations come from JaylubMotion (layout.js); this sets the pivot. */
+  [data-user-dropdown] {
+    transform-origin: top right;
+  }
+
+  /* ---------- Press feedback ---------- */
+  button:not(:disabled):active,
+  .btn:active,
+  [role="button"]:active {
+    scale: 0.97;
+  }
+
+  /* ---------- Plain content links: underline grows in ---------- */
+  body > main a:not([class]) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 260ms var(--motion-ease-out);
+  }
+
+  body > main a:not([class]):hover,
+  body > main a:not([class]):focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes motion-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-reveal-distance);
+  }
+}
+
+@keyframes motion-drop-in {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@keyframes motion-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}

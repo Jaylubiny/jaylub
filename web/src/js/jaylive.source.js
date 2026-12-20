@@ -8,6 +8,11 @@
   const touchPointerQuery = window.matchMedia("(pointer: coarse)");
   const forceTouchControls = new URLSearchParams(window.location.search).get("touchControls") === "1";
   const hud = document.getElementById("gameHud");
+  const pauseButton = document.getElementById("pauseButton");
+  const playButton = document.getElementById("playButton");
+  const playAgainButton = document.getElementById("playAgainButton");
+  const saveStatus = document.getElementById("saveStatus");
+  const retrySaveButton = document.getElementById("retrySaveButton");
   const fullscreenButtons = document.querySelectorAll("[data-fullscreen-button]");
   const goldLabels = document.querySelectorAll("[data-gold]");
   const lifetimeKillLabels = document.querySelectorAll("[data-lifetime-kills]");
@@ -81,6 +86,14 @@
     { id: "bike", name: "Bike", rarity: "Epic", weight: 15, color: "#5992a7" },
     { id: "pigeon", name: "Pigeon", rarity: "Legendary", weight: 5, color: "#d5a43a" },
   ];
+  // Item ability tuning. Damage is a float (no rounding) so every upgrade level counts.
+  const abilityTuning = {
+    perLevelBonus: 0.2,
+    bikeCooldown: 2.5,
+    bikeRatio: 1.0,
+    bikePierce: 2,
+    pigeonCooldown: 3.5,
+  };
   const boostPool = [
     { id: "damage", name: "+5% Damage", color: "#d5a43a", apply: (p) => { p.runDamageMult += 0.05; } },
     { id: "attackSpeed", name: "+2% Attack Speed", color: "#f1ead7", apply: (p) => { p.runAttackSpeedMult += 0.02; } },
@@ -99,12 +112,20 @@
   const mouse = { x: 0, y: 0, worldX: 0, worldY: 0 };
   const world = { width: 2600, height: 2000 };
   const camera = { x: 0, y: 0 };
-  const viewport = { width: 960, height: 540, dpr: window.devicePixelRatio || 1, left: 0, top: 0 };
+  const viewport = { width: 960, height: 540, dpr: window.devicePixelRatio || 1, scale: 1, left: 0, top: 0 };
+  // Minimum number of game pixels shown. Narrow (phone) stages zoom out further so more of the arena is visible.
+  const minView = { width: 640, height: 360 };
+  const mobileMinView = { width: 1000, height: 720 };
+  // Baseline zoom-out on every screen (1 = native size; higher shows more arena).
+  const baseZoomOut = 1.2;
+  const mobileStageBreakpoint = 760;
+  const moveStickDeadZone = 0.12;
   const perf = {
     enemyCellSize: 256,
     drawPadding: 160,
     maxParticles: 360,
     maxNumbers: 120,
+    maxEnemies: 450,
   };
   const enemyGrid = new Map();
   const rngDetails = makeEnvironment();
@@ -167,17 +188,30 @@
   let runStatsDirty = true;
   let cachedDifficulty = null;
   let cachedDifficultyAt = -1;
+  let startingRun = false;
+  let pendingSave = null;
+  let lastSaveBody = null;
 
   function resizeCanvas() {
     const rect = stage.getBoundingClientRect();
+    const cssWidth = Math.max(1, rect.width);
+    const cssHeight = Math.max(1, rect.height);
     const dpr = window.devicePixelRatio || 1;
+    // Phones: narrow portrait stages, or landscape/fullscreen stages with a short side.
+    const isSmallStage = cssWidth < mobileStageBreakpoint || Math.min(cssWidth, cssHeight) < 500;
+    const min = isSmallStage ? mobileMinView : minView;
+    // One zoom factor for both the logical view and the canvas transform, so the
+    // picture is never stretched and the camera always centres on what is visible.
+    const scale = Math.max(baseZoomOut, min.width / cssWidth, min.height / cssHeight);
     viewport.dpr = dpr;
-    viewport.width = Math.max(640, Math.floor(rect.width));
-    viewport.height = Math.max(360, Math.floor(rect.height));
+    viewport.scale = scale;
+    viewport.width = Math.ceil(cssWidth * scale);
+    viewport.height = Math.ceil(cssHeight * scale);
     updateCanvasBounds();
-    canvas.width = Math.max(640, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(360, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = Math.max(1, Math.round(cssWidth * dpr));
+    canvas.height = Math.max(1, Math.round(cssHeight * dpr));
+    const pixelRatio = dpr / scale;
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     ctx.imageSmoothingEnabled = false;
   }
 
@@ -213,6 +247,7 @@
     stage.classList.toggle("touch-controls-enabled", enabled);
     touchControls.hidden = !enabled || (state.mode !== "game" && !forceTouchControls);
     touchControls.setAttribute("aria-hidden", String(touchControls.hidden));
+    if (pauseButton) pauseButton.hidden = !enabled || state.mode !== "game";
   }
 
   function updateStick(pad, stick, event) {
@@ -224,6 +259,10 @@
     const scale = distance > maxDistance ? maxDistance / distance : 1;
     stick.x = (dx * scale) / maxDistance;
     stick.y = (dy * scale) / maxDistance;
+    if (stick === moveStick && Math.hypot(stick.x, stick.y) < moveStickDeadZone) {
+      stick.x = 0;
+      stick.y = 0;
+    }
     if (stick === aimStick && Math.hypot(stick.x, stick.y) > 0.1) {
       stick.angle = Math.atan2(stick.y, stick.x);
       stick.hasAngle = true;
@@ -397,10 +436,10 @@
   function shopUpgrades() {
     if (state.shopCategory === "abilities") {
       return [
-        ["auraDamage", "Aura Damage", "Common - +12% Aura damage per level"],
-        ["footballDamage", "Football Damage", "Rare - +12% Football damage per level"],
-        ["bikeDamage", "Bike Damage", "Epic - +12% Bike damage per level"],
-        ["pigeonDamage", "Pigeon Damage", "Legendary - +12% Pigeon damage per level"],
+        ["auraDamage", "Aura Damage", "Common - +20% Aura damage per level"],
+        ["footballDamage", "Football Damage", "Rare - +20% Football damage per level"],
+        ["bikeDamage", "Bike Damage", "Epic - +20% Bike damage per level"],
+        ["pigeonDamage", "Pigeon Damage", "Legendary - +20% Pigeon damage per level"],
       ];
     }
 
@@ -529,15 +568,42 @@
     return Math.max(0.018, 0.62 / (1 + level * 0.045 + Math.sqrt(level) * 0.45));
   }
 
+  function setStartButtonsDisabled(disabled) {
+    if (playButton) playButton.disabled = disabled;
+    if (playAgainButton) playAgainButton.disabled = disabled;
+  }
+
   async function startRun() {
-    const runResponse = await fetch("/game/jaylive/start", {
-      method: "POST",
-      headers: { "Accept": "application/json" },
-    });
-    if (!runResponse.ok) return;
-    const runData = await runResponse.json();
-    state.runToken = runData.runToken || "";
-    if (!state.runToken) return;
+    // Guard against double taps: the server keeps only one run token per user,
+    // so a second in-flight start could leave the client holding a dead token.
+    if (startingRun || state.running) return;
+    startingRun = true;
+    setStartButtonsDisabled(true);
+    try {
+      // Let the previous run's save finish first so this run starts from the fresh profile.
+      if (pendingSave) await pendingSave.catch(() => {});
+      const runResponse = await fetch("/game/jaylive/start", {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+      });
+      if (runResponse.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      if (!runResponse.ok) return;
+      const runData = await runResponse.json();
+      if (!runData.runToken) return;
+      beginRun(runData);
+    } catch {
+      // Network failure: stay on the current screen so the player can try again.
+    } finally {
+      startingRun = false;
+      setStartButtonsDisabled(false);
+    }
+  }
+
+  function beginRun(runData) {
+    state.runToken = runData.runToken;
 
     resetStick(moveStickElement, moveStick);
     resetStick(aimStickElement, aimStick);
@@ -580,14 +646,14 @@
       itemTimers: {
         aura: 0,
         football: 0,
-        bike: 5,
-        pigeon: 5,
+        bike: abilityTuning.bikeCooldown,
+        pigeon: abilityTuning.pigeonCooldown,
         footballAngle: 0,
       },
       survivalTime: 0,
       survivalSeconds: 0,
     };
-    enemies = [];
+    clearEnemies();
     goldDrops = [];
     healDrops = [];
     particles = [];
@@ -710,6 +776,7 @@
     const sizeScale = options.sizeScale || d.sizeScale;
     const radius = (elite ? 28 : 22) * sizeScale;
     enemies.push({
+      index: enemies.length,
       id: nextEnemyId++,
       x: options.x ?? x,
       y: options.y ?? y,
@@ -782,8 +849,8 @@
       player.angle = aimStick.angle;
       return;
     }
-    mouse.worldX = mouse.x - viewport.left + camera.x;
-    mouse.worldY = mouse.y - viewport.top + camera.y;
+    mouse.worldX = (mouse.x - viewport.left) * viewport.scale + camera.x;
+    mouse.worldY = (mouse.y - viewport.top) * viewport.scale + camera.y;
     player.angle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
   }
 
@@ -796,7 +863,9 @@
     if (keys.has("KeyD")) ax += 1;
     ax += moveStick.x;
     ay += moveStick.y;
-    const len = Math.hypot(ax, ay) || 1;
+    // Normalise only above full tilt so diagonals are not faster, but a partly
+    // tilted stick still moves slower (analog movement).
+    const len = Math.max(1, Math.hypot(ax, ay));
     player.x += (ax / len) * player.speed * dt;
     player.y += (ay / len) * player.speed * dt;
     player.x = clamp(player.x, player.r, world.width - player.r);
@@ -816,7 +885,7 @@
   function startBossEncounter() {
     state.bossEncounter++;
     const config = bossConfigs[Math.min(state.bossEncounter - 1, bossConfigs.length - 1)];
-    enemies = [];
+    clearEnemies();
     bossProjectiles = [];
     state.spawnTimer = 0;
     state.healSpawnTimer = Math.max(state.healSpawnTimer, 4);
@@ -954,7 +1023,7 @@
     if (!boss) return;
     boss.hp -= amount;
     boss.hitTimer = 0.14;
-    pushNumber({ x: x || boss.x, y: (y || boss.y) - boss.r - 18, text: String(amount), color: "#f1ead7", life: 0.66 });
+    pushNumber({ x: x || boss.x, y: (y || boss.y) - boss.r - 18, text: formatDamage(amount), color: "#f1ead7", life: 0.66 });
     burst(x || boss.x, y || boss.y, "#d5a43a", 10);
     if (boss.hp <= 0) defeatBoss();
   }
@@ -973,7 +1042,7 @@
     burst(defeated.x, defeated.y, "#d5a43a", 60);
     boss = undefined;
     bossProjectiles = [];
-    enemies = [];
+    clearEnemies();
     state.spawnPauseTimer = 5;
     state.nextBossAt = player.survivalSeconds + 180;
   }
@@ -989,7 +1058,8 @@
     const d = difficulty();
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
-      for (let i = 0; i < d.pack; i++) spawnEnemy();
+      // Soft cap keeps long runs smooth on weak devices; boss minions are not capped.
+      for (let i = 0; i < d.pack && enemies.length < perf.maxEnemies; i++) spawnEnemy();
       state.spawnTimer = d.spawnEvery;
     }
   }
@@ -1096,9 +1166,9 @@
       player.itemTimers.bike -= dt;
       if (player.itemTimers.bike <= 0) {
         for (let i = 0; i < player.runItems.bike; i++) {
-          fireItemProjectile("bike", player.angle + (i - (player.runItems.bike - 1) / 2) * 0.14, abilityDamage("bike", 0.35), 620);
+          fireItemProjectile("bike", player.angle + (i - (player.runItems.bike - 1) / 2) * 0.14, abilityDamage("bike", abilityTuning.bikeRatio), 620);
         }
-        player.itemTimers.bike = 5;
+        player.itemTimers.bike = abilityTuning.bikeCooldown;
       }
     }
 
@@ -1112,7 +1182,7 @@
             fireItemProjectile("pigeon", angle, abilityDamage("pigeon", 0.75), 720);
           }
         }
-        player.itemTimers.pigeon = 5;
+        player.itemTimers.pigeon = abilityTuning.pigeonCooldown;
       }
     }
   }
@@ -1144,15 +1214,19 @@
   }
 
   function abilityDamage(kind, ratio) {
+    const profile = state.profile || {};
     const levels = {
-      aura: state.profile?.auraDamageLevel || 0,
-      football: state.profile?.footballDamageLevel || 0,
-      bike: state.profile?.bikeDamageLevel || 0,
-      pigeon: state.profile?.pigeonDamageLevel || 0,
+      aura: profile.auraDamageLevel || 0,
+      football: profile.footballDamageLevel || 0,
+      bike: profile.bikeDamageLevel || 0,
+      pigeon: profile.pigeonDamageLevel || 0,
     };
-    const level = levels[kind] || 0;
-    return Math.max(1, Math.ceil(player.damage * ratio * (1 + level * 0.12)));
+    // Old generic "Ability Damage" purchases still count, for every ability.
+    const level = (levels[kind] || 0) + (profile.abilityDamageLevel || 0);
+    // Float on purpose: rounding small hits up made most upgrade levels do nothing.
+    return Math.max(0.1, player.damage * ratio * (1 + level * abilityTuning.perLevelBonus));
   }
+
 
   function fireItemProjectile(kind, angle, damage, speed) {
     projectiles.push({
@@ -1162,7 +1236,7 @@
       vy: Math.sin(angle) * speed,
       r: kind === "pigeon" ? 24 : 28,
       damage,
-      pierceLeft: kind === "pigeon" ? 1 : 0,
+      pierceLeft: kind === "pigeon" ? 1 : kind === "bike" ? abilityTuning.bikePierce : 0,
       hitEnemyIds: new Set(),
       life: kind === "pigeon" ? 1.25 : 1.1,
       angle,
@@ -1184,7 +1258,7 @@
     if (!enemy || enemy.dead) return;
     enemy.hp -= amount;
     enemy.hitTimer = 0.12;
-    pushNumber({ x: x || enemy.x, y: (y || enemy.y) - 28, text: String(amount), color, life: 0.62 });
+    pushNumber({ x: x || enemy.x, y: (y || enemy.y) - 28, text: formatDamage(amount), color, life: 0.62 });
     burst(x || enemy.x, y || enemy.y, color, 7);
     if (enemy.hp <= 0) killEnemyByRef(enemy);
   }
@@ -1513,13 +1587,25 @@
     }
     burst(enemy.x, enemy.y, enemy.type === "elite" ? "#9f5f3a" : "#6f7356", enemy.type === "elite" ? 20 : 12);
     const last = enemies.length - 1;
-    if (index !== last) enemies[index] = enemies[last];
+    if (index !== last) {
+      enemies[index] = enemies[last];
+      enemies[index].index = index;
+    }
     enemies.pop();
   }
 
   function killEnemyByRef(enemy) {
-    const index = enemies.indexOf(enemy);
+    // Enemies track their own slot, so removal is O(1) instead of an indexOf scan.
+    const index = enemies[enemy.index] === enemy ? enemy.index : enemies.indexOf(enemy);
     if (index !== -1) killEnemy(index);
+  }
+
+  function clearEnemies() {
+    // Mark wiped enemies dead and empty the spatial grid, so attacks later in the
+    // same frame cannot hit enemies that are no longer in the arena.
+    for (const enemy of enemies) enemy.dead = true;
+    enemies = [];
+    for (const bucket of enemyGrid.values()) bucket.length = 0;
   }
 
   function gainXP(amount) {
@@ -1586,7 +1672,7 @@
     state.shake = 0;
     keys.clear();
     player = undefined;
-    enemies = [];
+    clearEnemies();
     goldDrops = [];
     healDrops = [];
     particles = [];
@@ -1605,7 +1691,7 @@
     showScreen("menu");
   }
 
-  async function endRun() {
+  function endRun() {
     stopGameLoop();
     state.running = false;
     ui.finalTime.textContent = formatTime(player.survivalSeconds);
@@ -1615,22 +1701,64 @@
 
     if (state.submittedGameOver) return;
     state.submittedGameOver = true;
-    const response = await fetch("/game/jaylive/run", {
-      method: "POST",
-      headers: { "Accept": "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({
-        kills: player.kills,
-        gold: player.runGold,
-        survivalSeconds: player.survivalSeconds,
-        runToken: state.runToken,
-      }),
+    lastSaveBody = JSON.stringify({
+      kills: player.kills,
+      gold: player.runGold,
+      survivalSeconds: player.survivalSeconds,
+      runToken: state.runToken,
     });
-    if (response.ok) {
+    saveRun();
+  }
+
+  function setSaveStatus(text, canRetry = false) {
+    if (saveStatus) saveStatus.textContent = text;
+    if (retrySaveButton) retrySaveButton.hidden = !canRetry;
+  }
+
+  function saveRun() {
+    if (!lastSaveBody || pendingSave) return pendingSave;
+    setSaveStatus("Saving run...");
+    setStartButtonsDisabled(true);
+    pendingSave = submitRun(lastSaveBody).finally(() => {
+      pendingSave = null;
+      setStartButtonsDisabled(false);
+    });
+    return pendingSave;
+  }
+
+  async function submitRun(body) {
+    let response;
+    try {
+      response = await fetch("/game/jaylive/run", {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body,
+      });
+    } catch {
+      // The request never got an answer, so the token may still be valid: allow a retry.
+      setSaveStatus("Couldn't reach the server. Run not saved yet.", true);
+      return;
+    }
+    // The server consumes the run token once it validates, so HTTP errors are final.
+    lastSaveBody = null;
+    if (response.status === 401) {
+      setSaveStatus("Session expired. Log in again; this run was not saved.");
+      return;
+    }
+    if (!response.ok) {
+      const reason = (await response.text().catch(() => "")).trim();
+      setSaveStatus(`Run not saved${reason ? `: ${reason}` : "."}`);
+      return;
+    }
+    try {
       const data = await response.json();
       state.profile = data.profile;
       state.shop = data.shop || state.shop;
       state.leaderboard = data.leaderboard || state.leaderboard;
       renderMeta();
+      setSaveStatus("Run saved.");
+    } catch {
+      setSaveStatus("Run saved.");
     }
   }
 
@@ -1945,7 +2073,8 @@
 
   function drawNumbers() {
     if (!numbers.length) return;
-    ctx.font = "900 18px 'Courier New', monospace";
+    // Keep floating numbers readable when the view is zoomed out on small screens.
+    ctx.font = `900 ${Math.round(18 * Math.min(viewport.scale, 1.8))}px 'Courier New', monospace`;
     for (const n of numbers) {
       if (!isCircleVisible(n.x, n.y, 80, 24)) continue;
       const alpha = Math.max(0, n.life);
@@ -2107,6 +2236,11 @@
     return `${Math.floor(x / perf.enemyCellSize)}:${Math.floor(y / perf.enemyCellSize)}`;
   }
 
+  function formatDamage(amount) {
+    if (amount >= 10) return String(Math.round(amount));
+    return String(Math.round(amount * 10) / 10);
+  }
+
   function pushNumber(number) {
     if (numbers.length >= perf.maxNumbers) numbers.shift();
     numbers.push(number);
@@ -2199,8 +2333,10 @@
     loopHandle = requestAnimationFrame(loop);
   }
 
-  document.getElementById("playButton").addEventListener("click", startRun);
-  document.getElementById("playAgainButton").addEventListener("click", startRun);
+  playButton.addEventListener("click", startRun);
+  playAgainButton.addEventListener("click", startRun);
+  if (pauseButton) pauseButton.addEventListener("click", pauseRun);
+  if (retrySaveButton) retrySaveButton.addEventListener("click", () => { saveRun(); });
   document.getElementById("mainMenuButton").addEventListener("click", () => showScreen("menu"));
   document.getElementById("continueButton").addEventListener("click", resumeRun);
   document.getElementById("quitButton").addEventListener("click", quitRun);
@@ -2234,8 +2370,14 @@
   bindStick(moveStickElement, moveStick);
   bindStick(aimStickElement, aimStick);
   touchPointerQuery.addEventListener("change", updateTouchControlsVisibility);
+  function isTypingTarget(target) {
+    return Boolean(target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)));
+  }
+
   window.addEventListener("keydown", (event) => {
-    if (["KeyW", "KeyA", "KeyS", "KeyD", "Escape"].includes(event.code)) {
+    if (isTypingTarget(event.target)) return;
+    const inRun = state.mode === "game" || state.mode === "pause";
+    if (inRun && ["KeyW", "KeyA", "KeyS", "KeyD", "Escape"].includes(event.code)) {
       event.preventDefault();
     }
     if (event.code === "Escape") {
@@ -2248,6 +2390,7 @@
   });
   window.addEventListener("keyup", (event) => keys.delete(event.code));
   window.addEventListener("blur", () => {
+    pauseRun();
     keys.clear();
     resetStick(moveStickElement, moveStick);
     resetStick(aimStickElement, aimStick);
@@ -2266,9 +2409,14 @@
     resizeCanvas();
   });
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") pauseRun();
     if (wantsGameLoop()) startGameLoop();
     else stopGameLoop();
   });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => resizeCanvas()).observe(stage);
+  }
 
   resizeCanvas();
   updateFullscreenButton();

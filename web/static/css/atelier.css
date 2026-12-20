@@ -93,7 +93,7 @@ body > nav .sound-toggle:hover,
 body > nav .sound-toggle:focus-visible {
   color: var(--theme-text) !important;
   border-color: var(--theme-border-strong) !important;
-  background: color-mix(in srgb, var(--theme-purple) 16%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 16%, transparent) !important;
 }
 
 body > nav button.sound-toggle[data-sound-toggle] {
@@ -106,7 +106,7 @@ body > nav button.sound-toggle[data-sound-toggle] {
 body > nav button.sound-toggle[data-sound-toggle]:hover,
 body > nav button.sound-toggle[data-sound-toggle]:focus-visible {
   color: var(--theme-text) !important;
-  background: color-mix(in srgb, var(--theme-purple) 16%, transparent) !important;
+  background: color-mix(in srgb, var(--theme-accent) 16%, transparent) !important;
   border-color: var(--theme-border-strong) !important;
 }
 
@@ -128,7 +128,7 @@ body > nav .profile-button {
 }
 
 body > nav .profile-avatar {
-  background: linear-gradient(140deg, var(--theme-purple-2), var(--theme-purple));
+  background: linear-gradient(140deg, var(--theme-accent-2), var(--theme-accent));
   box-shadow: inset 0 1px color-mix(in srgb, var(--theme-text) 28%, transparent);
 }
 
@@ -259,7 +259,7 @@ body > main .note-card::after {
   border-radius: 2px 3px 2px 4px;
   background:
     repeating-linear-gradient(165deg, transparent 0 5px, color-mix(in srgb, var(--theme-text) 8%, transparent) 6px, transparent 7px 11px),
-    linear-gradient(105deg, color-mix(in srgb, var(--theme-text) 14%, transparent), color-mix(in srgb, var(--theme-purple) 26%, transparent) 42%, color-mix(in srgb, var(--theme-text) 20%, transparent));
+    linear-gradient(105deg, color-mix(in srgb, var(--theme-text) 14%, transparent), color-mix(in srgb, var(--theme-accent) 26%, transparent) 42%, color-mix(in srgb, var(--theme-text) 20%, transparent));
   box-shadow: var(--theme-shadow);
   transform: rotate(-4deg);
 }

@@ -7,7 +7,7 @@
     if (context) {
       const pointer = { x: -1000, y: -1000 };
       const particles = [];
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--theme-purple").trim();
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--theme-accent").trim();
       let width = 0;
       let height = 0;
       let animationFrame = 0;

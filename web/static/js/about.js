@@ -1,5 +1,6 @@
-// CTA button action
-document.getElementById("cta-btn").addEventListener("click", () => {
+// CTA button action (only if the page has one; about.html currently doesn't, and the
+// missing element used to throw on every load).
+document.getElementById("cta-btn")?.addEventListener("click", () => {
     alert("Welcome to Jaylub 🚀");
 });
 

@@ -1,0 +1,56 @@
+/* palette.css: the single source of truth for site colors ("Ember" palette).
+ *
+ * Loaded first on every page (layout.html, login.html). Other stylesheets must use
+ * these tokens instead of hard-coded colors:
+ *   solid:        color: var(--c-accent);
+ *   translucent:  background: rgba(var(--c-accent-rgb), 0.15);
+ * To re-theme the site, change the values here (keep each hex and its -rgb in sync).
+ *
+ * Not covered on purpose: the Jaylive/game-test canvas art, and status colors
+ * (success green, danger red, warning yellow), which keep their meaning in any theme.
+ */
+:root {
+  /* Backgrounds and surfaces: warm charcoal, darkest to lightest */
+  --c-bg: #0d0a08;
+  --c-bg-rgb: 13, 10, 8;
+  --c-bg-2: #14100c;
+  --c-bg-2-rgb: 20, 16, 12;
+  --c-surface: #1b1510;
+  --c-surface-rgb: 27, 21, 16;
+  --c-surface-2: #241c16;
+  --c-surface-2-rgb: 36, 28, 22;
+  --c-surface-3: #30261e;
+  --c-surface-3-rgb: 48, 38, 30;
+  --c-border: #45372b;
+  --c-border-rgb: 69, 55, 43;
+
+  /* Text */
+  --c-text: #fbf3ea;
+  --c-text-rgb: 251, 243, 234;
+  --c-text-soft: #ddd1c4;
+  --c-text-soft-rgb: 221, 209, 196;
+  --c-muted: #ab9d90;
+  --c-muted-rgb: 171, 157, 144;
+  --c-muted-2: #857769;
+  --c-muted-2-rgb: 133, 119, 105;
+
+  /* Primary accent: burnt orange (white text on --c-accent: 4.3:1) */
+  --c-accent-dark: #2e1609;
+  --c-accent-dark-rgb: 46, 22, 9;
+  --c-accent-deep: #6b2a0c;
+  --c-accent-deep-rgb: 107, 42, 12;
+  --c-accent: #cc5418;
+  --c-accent-rgb: 204, 84, 24;
+  --c-accent-strong: #e2732f;
+  --c-accent-strong-rgb: 226, 115, 47;
+  --c-accent-soft: #ffc49e;
+  --c-accent-soft-rgb: 255, 196, 158;
+
+  /* Secondary accent: gold (info highlights, links in apps, secondary buttons) */
+  --c-gold-deep: #a86f14;
+  --c-gold-deep-rgb: 168, 111, 20;
+  --c-gold: #f2b13f;
+  --c-gold-rgb: 242, 177, 63;
+  --c-gold-soft: #fde2a6;
+  --c-gold-soft-rgb: 253, 226, 166;
+}

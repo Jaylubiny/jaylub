@@ -1,11 +1,11 @@
 .email-app {
-  --mail-bg: #f7f5ff;
+  --mail-bg: var(--c-text);
   --mail-panel: #fff;
-  --mail-ink: #241b35;
-  --mail-muted: #766d85;
-  --mail-line: #e9e3f2;
-  --mail-accent: #7041c8;
-  --mail-accent-dark: #572eaa;
+  --mail-ink: var(--c-surface-3);
+  --mail-muted: var(--c-muted-2);
+  --mail-line: var(--c-text);
+  --mail-accent: var(--c-accent);
+  --mail-accent-dark: var(--c-accent);
   color: var(--mail-ink);
   box-sizing: border-box;
   margin: 0 auto;
@@ -35,7 +35,7 @@
 
 .email-brand-mark {
   align-items: center;
-  background: linear-gradient(145deg, #8d61e5, #5d36ad);
+  background: linear-gradient(145deg, var(--c-accent-strong), var(--c-accent));
   border-radius: 15px;
   color: #fff;
   display: flex;
@@ -79,7 +79,7 @@
 }
 
 .email-search:focus-within {
-  border-color: #bda7e7;
+  border-color: var(--c-accent-soft);
   box-shadow: 0 0 0 3px rgb(112 65 200 / 10%);
 }
 
@@ -169,7 +169,7 @@
   background: transparent;
   border: 0;
   border-radius: 11px;
-  color: #514662;
+  color: var(--c-muted-2);
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -181,14 +181,14 @@
 }
 
 .email-folder > span:first-child {
-  color: #8062b4;
+  color: var(--c-accent);
   font-size: 17px;
   width: 18px;
 }
 
 .email-folder:hover,
 .email-folder.is-active {
-  background: #f0eafd;
+  background: var(--c-text);
   color: var(--mail-accent-dark);
   font-weight: 700;
 }
@@ -254,7 +254,7 @@
   align-items: flex-start;
   background: #fff;
   border: 0;
-  border-bottom: 1px solid #f0ecf5;
+  border-bottom: 1px solid var(--c-text);
   color: var(--mail-ink);
   cursor: pointer;
   display: grid;
@@ -267,11 +267,11 @@
 
 .email-row:hover,
 .email-row.is-selected {
-  background: #faf8ff;
+  background: var(--c-text);
 }
 
 .email-row.unread {
-  background: #fbf9ff;
+  background: var(--c-text);
 }
 
 .email-row.unread .email-row-sender,
@@ -336,7 +336,7 @@
 
 .email-empty-icon {
   align-items: center;
-  background: #f2ecfc;
+  background: var(--c-text);
   border-radius: 50%;
   color: var(--mail-accent);
   display: flex;
@@ -357,7 +357,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #c4aaff;
+  color: var(--c-accent-soft);
   cursor: pointer;
   display: none;
   font: inherit;
@@ -390,7 +390,7 @@
   background: #fff;
   border: 1px solid var(--mail-line);
   border-radius: 9px;
-  color: #55476b;
+  color: var(--c-muted-2);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -513,7 +513,7 @@
 }
 
 .email-attachments a {
-  color: var(--theme-purple-2);
+  color: var(--theme-accent-2);
   font-size: 13px;
   font-weight: 600;
 }
@@ -552,7 +552,7 @@
 
 .email-compose-header {
   align-items: center;
-  background: #f5f1fc;
+  background: var(--c-text);
   display: flex;
   justify-content: space-between;
   padding: 12px 17px;
@@ -833,17 +833,17 @@
 }
 
 .email-app {
-  --mail-bg: #100e17;
-  --mail-panel: #191621;
-  --mail-ink: #f4f0ff;
-  --mail-muted: #b5adca;
-  --mail-line: #342d43;
-  --mail-accent: #8b5cf6;
-  --mail-accent-dark: #a78bfa;
+  --mail-bg: var(--c-surface);
+  --mail-panel: var(--c-surface-2);
+  --mail-ink: var(--c-text);
+  --mail-muted: var(--c-text-soft);
+  --mail-line: var(--c-border);
+  --mail-accent: var(--c-accent);
+  --mail-accent-dark: var(--c-accent-soft);
   background:
     radial-gradient(ellipse at 8% 0%, rgb(139 92 246 / 13%), transparent 34rem),
-    #100e17;
-  border: 1px solid #2e273b;
+    var(--c-surface);
+  border: 1px solid var(--c-surface-3);
   border-radius: 28px;
   box-shadow: 0 28px 80px rgb(0 0 0 / 32%);
   box-sizing: border-box;
@@ -874,28 +874,28 @@
 }
 
 .email-app .email-header {
-  background: linear-gradient(135deg, #1d1928, #17141f 74%);
-  border-color: #352d45;
+  background: linear-gradient(135deg, var(--c-surface-2), var(--c-surface-2) 74%);
+  border-color: var(--c-border);
   border-radius: 22px;
   box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
 }
 
 .email-app .email-brand-mark {
-  background: linear-gradient(145deg, #a78bfa, #7041c8);
+  background: linear-gradient(145deg, var(--c-accent-soft), var(--c-accent));
   box-shadow: 0 8px 24px rgb(139 92 246 / 27%);
 }
 
 .email-app .email-eyebrow {
-  color: #b49afa !important;
+  color: var(--c-accent-soft) !important;
 }
 
 .email-app .email-search {
-  background: #100e17;
-  border-color: #393149;
+  background: var(--c-surface);
+  border-color: var(--c-border);
 }
 
 .email-app .email-search:focus-within {
-  border-color: #9b7be8;
+  border-color: var(--c-accent-strong);
   box-shadow: 0 0 0 3px rgb(139 92 246 / 17%);
 }
 
@@ -904,7 +904,7 @@
 }
 
 .email-app .email-search input::placeholder {
-  color: #8c829e;
+  color: var(--c-muted);
 }
 
 .email-app .email-search-icon,
@@ -923,13 +923,13 @@
 }
 
 .email-app .email-search-icon {
-  color: #a998c4;
+  color: var(--c-muted);
   flex: 0 0 auto;
 }
 
 .email-app .email-account strong {
   align-items: center;
-  color: #f4f0ff;
+  color: var(--c-text);
   display: flex;
   gap: 9px;
 }
@@ -945,8 +945,8 @@
 .email-app .email-sidebar,
 .email-app .email-list-panel,
 .email-app .email-reader-panel {
-  background: linear-gradient(160deg, #1b1824, #17141e 78%);
-  border-color: #332c41;
+  background: linear-gradient(160deg, var(--c-surface-2), var(--c-surface) 78%);
+  border-color: var(--c-border);
   box-shadow: 0 14px 38px rgb(0 0 0 / 16%);
 }
 
@@ -979,29 +979,29 @@
 
 .email-app .email-compose-button,
 .email-app .email-compose-footer button {
-  background: linear-gradient(135deg, #9b76f2, #7545d3);
+  background: linear-gradient(135deg, var(--c-accent-strong), var(--c-accent));
   box-shadow: 0 8px 22px rgb(116 69 211 / 27%);
   color: #fff;
 }
 
 .email-app .email-compose-button[type="button"],
 .email-app .email-compose-footer button[type="submit"] {
-  background: linear-gradient(135deg, #9b76f2, #7545d3) !important;
-  border: 1px solid #ad91fb !important;
+  background: linear-gradient(135deg, var(--c-accent-strong), var(--c-accent)) !important;
+  border: 1px solid var(--c-accent-soft) !important;
   box-shadow: 0 8px 22px rgb(116 69 211 / 27%) !important;
   color: #fff !important;
 }
 
 .email-app .email-compose-button:hover,
 .email-app .email-compose-footer button:hover {
-  background: linear-gradient(135deg, #ad91fb, #875be5);
+  background: linear-gradient(135deg, var(--c-accent-soft), var(--c-accent-strong));
   box-shadow: 0 10px 28px rgb(139 92 246 / 33%);
 }
 
 .email-app .email-compose-button[type="button"]:hover,
 .email-app .email-compose-footer button[type="submit"]:hover {
-  background: linear-gradient(135deg, #ad91fb, #875be5) !important;
-  border-color: #c4aaff !important;
+  background: linear-gradient(135deg, var(--c-accent-soft), var(--c-accent-strong)) !important;
+  border-color: var(--c-accent-soft) !important;
   box-shadow: 0 10px 28px rgb(139 92 246 / 33%) !important;
 }
 
@@ -1029,37 +1029,37 @@
 }
 
 .email-app .email-folder {
-  color: #c7bfd5;
+  color: var(--c-text-soft);
   gap: 13px;
   min-height: 46px;
 }
 
 .email-app .email-folder svg {
-  color: #a99abf;
+  color: var(--c-muted);
   flex: 0 0 auto;
 }
 
 .email-app .email-folder:hover,
 .email-app .email-folder.is-active {
-  background: #302742;
-  box-shadow: inset 3px 0 #a78bfa;
-  color: #eee7ff;
+  background: var(--c-border);
+  box-shadow: inset 3px 0 var(--c-accent-soft);
+  color: var(--c-text);
 }
 
 .email-app .email-folder[type="button"] {
   background: transparent !important;
   border: 1px solid transparent !important;
   box-shadow: none !important;
-  color: #c7bfd5 !important;
+  color: var(--c-text-soft) !important;
   transform: none;
 }
 
 .email-app .email-folder[type="button"]:hover,
 .email-app .email-folder[type="button"].is-active {
-  background: #302742 !important;
-  border-color: #453858 !important;
-  box-shadow: inset 3px 0 #a78bfa !important;
-  color: #eee7ff !important;
+  background: var(--c-border) !important;
+  border-color: var(--c-border) !important;
+  box-shadow: inset 3px 0 var(--c-accent-soft) !important;
+  color: var(--c-text) !important;
 }
 
 .email-app .email-folder[type="button"]:hover {
@@ -1068,71 +1068,71 @@
 
 .email-app .email-folder:hover svg,
 .email-app .email-folder.is-active svg {
-  color: #c4aaff;
+  color: var(--c-accent-soft);
 }
 
 .email-app .email-sidebar-note {
-  border-color: #352e42;
+  border-color: var(--c-border);
 }
 
 .email-app .email-sidebar-note strong {
-  color: #eee8f8;
+  color: var(--c-text);
 }
 
 .email-app .email-list-heading {
-  border-color: #352e42;
+  border-color: var(--c-border);
 }
 
 .email-app .email-refresh,
 .email-app .email-icon-button {
-  background: #211c2b;
-  border-color: #403650;
-  color: #c4aaff;
+  background: var(--c-surface-2);
+  border-color: var(--c-border);
+  color: var(--c-accent-soft);
 }
 
 .email-app .email-refresh[type="button"],
 .email-app .email-icon-button[type="button"],
 .email-app .email-action[type="button"] {
-  background: #211c2b !important;
-  border: 1px solid #403650 !important;
+  background: var(--c-surface-2) !important;
+  border: 1px solid var(--c-border) !important;
   box-shadow: none !important;
-  color: #d3c0ff !important;
+  color: var(--c-accent-soft) !important;
   transform: none;
 }
 
 .email-app .email-refresh:hover,
 .email-app .email-icon-button:hover {
-  background: #302742;
-  border-color: #795da9;
+  background: var(--c-border);
+  border-color: var(--c-accent);
 }
 
 .email-app .email-refresh[type="button"]:hover,
 .email-app .email-icon-button[type="button"]:hover,
 .email-app .email-action[type="button"]:hover {
-  background: #302742 !important;
-  border-color: #795da9 !important;
+  background: var(--c-border) !important;
+  border-color: var(--c-accent) !important;
   box-shadow: 0 0 16px rgb(139 92 246 / 12%) !important;
   transform: none;
 }
 
 .email-app .email-list {
-  scrollbar-color: #57466f #191621;
+  scrollbar-color: var(--c-muted-2) var(--c-surface-2);
   scrollbar-width: thin;
 }
 
 .email-app .email-row {
   background: transparent;
-  border-color: #302a3a;
-  color: #eeeaf5;
+  border-color: var(--c-surface-3);
+  color: var(--c-text);
 }
 
 .email-app .email-row:hover,
 .email-app .email-row.is-selected {
-  background: #262031;
+  background: var(--c-surface-3);
 }
 
 .email-app .email-row.unread {
-  background: #211c2c;
+  background: var(--c-surface-3);
 }
 
 .email-app .email-row.unread .email-row-sender,
@@ -1141,16 +1141,16 @@
 }
 
 .email-app .email-row-sender {
-  color: #eee8f8;
+  color: var(--c-text);
 }
 
 .email-app .email-row-date,
 .email-app .email-row-snippet {
-  color: #a79db7;
+  color: var(--c-muted);
 }
 
 .email-app .email-row-subject {
-  color: #d7d0e2;
+  color: var(--c-text-soft);
 }
 
 .email-app .email-reader-empty {
@@ -1158,8 +1158,8 @@
 }
 
 .email-app .email-empty-icon {
-  background: #302742;
-  color: #c0a5ff;
+  background: var(--c-border);
+  color: var(--c-accent-soft);
 }
 
 .email-app .email-empty-icon svg {
@@ -1168,17 +1168,17 @@
 }
 
 .email-app .email-headers {
-  border-color: #393244;
+  border-color: var(--c-border);
 }
 
 .email-app .email-headers dd {
-  color: #e3ddec;
+  color: var(--c-text);
 }
 
 .email-app .email-action {
-  background: #211c2b;
-  border-color: #403650;
-  color: #d8c8f6;
+  background: var(--c-surface-2);
+  border-color: var(--c-border);
+  color: var(--c-text);
 }
 
 .email-app .email-action[type="button"].is-danger {
@@ -1186,7 +1186,7 @@
 }
 
 .email-app .email-action:hover {
-  background: #302742;
+  background: var(--c-border);
 }
 
 .email-app .email-action.is-danger {
@@ -1194,14 +1194,14 @@
 }
 
 .email-app .email-notice {
-  color: #b5adca !important;
+  color: var(--c-text-soft) !important;
 }
 
 .email-app .email-compose-modal {
-  background: #191621;
-  border: 1px solid #403650;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 62%), 0 20px 70px rgb(0 0 0 / 48%);
-  color: #f4f0ff;
+  color: var(--c-text);
   border-radius: 17px;
   inset: 50% auto auto 50%;
   margin: 0;
@@ -1213,13 +1213,13 @@
 }
 
 .email-app .email-compose-header {
-  background: #211c2b;
-  border-bottom: 1px solid #3a3247;
+  background: var(--c-surface-2);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .email-app .email-compose-form > label {
-  border-color: #352e42;
-  color: #b5adca !important;
+  border-color: var(--c-border);
+  color: var(--c-text-soft) !important;
 }
 
 .email-app .email-reader[hidden] {
@@ -1237,16 +1237,16 @@
 .email-app .email-compose-form input,
 .email-app .email-compose-form textarea {
   background: transparent;
-  color: #f4f0ff;
+  color: var(--c-text);
 }
 
 .email-app .email-search input,
 .email-app .email-compose-form input,
 .email-app .email-compose-form textarea {
-  background: #100e17 !important;
+  background: var(--c-surface) !important;
   border: 0 !important;
   border-radius: 0 !important;
-  color: #f4f0ff !important;
+  color: var(--c-text) !important;
 }
 
 .email-app .email-search input {
@@ -1255,7 +1255,7 @@
 
 .email-app .email-compose-form input::placeholder,
 .email-app .email-compose-form textarea::placeholder {
-  color: #8c829e;
+  color: var(--c-muted);
 }
 
 .email-app .email-compose-error {
@@ -1307,8 +1307,8 @@
 }
 
 .email-app {
-  --mail-accent: var(--theme-purple);
-  --mail-accent-dark: var(--theme-purple-2);
+  --mail-accent: var(--theme-accent);
+  --mail-accent-dark: var(--theme-accent-2);
   --mail-bg: var(--theme-bg-2);
   --mail-panel: var(--theme-surface);
   --mail-ink: var(--theme-text);
@@ -1334,14 +1334,14 @@
 }
 
 .email-app .email-brand-mark {
-  background: linear-gradient(135deg, var(--theme-purple), var(--theme-purple-2));
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2));
   box-shadow: none;
   height: 52px;
   width: 52px;
 }
 
 .email-app .email-eyebrow {
-  color: var(--theme-purple-2) !important;
+  color: var(--theme-accent-2) !important;
 }
 
 .email-app .email-search {
@@ -1358,7 +1358,7 @@
 }
 
 .email-app .email-search-icon {
-  color: var(--theme-purple-2);
+  color: var(--theme-accent-2);
 }
 
 .email-app .email-account {
@@ -1388,11 +1388,11 @@
 .email-app .email-compose-footer button,
 .email-app .email-compose-button[type="button"],
 .email-app .email-compose-footer button[type="submit"] {
-  background: linear-gradient(135deg, var(--theme-purple), var(--theme-purple-2)) !important;
-  border: 1px solid var(--theme-purple) !important;
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2)) !important;
+  border: 1px solid var(--theme-accent) !important;
   border-radius: 12px;
   box-shadow: none !important;
-  color: #f5f8fa !important;
+  color: var(--c-text) !important;
   min-height: 50px;
 }
 
@@ -1400,8 +1400,8 @@
 .email-app .email-compose-footer button:hover,
 .email-app .email-compose-button[type="button"]:hover,
 .email-app .email-compose-footer button[type="submit"]:hover {
-  background: linear-gradient(135deg, var(--theme-purple-2), var(--theme-purple)) !important;
-  border-color: var(--theme-purple-2) !important;
+  background: linear-gradient(135deg, var(--theme-accent-2), var(--theme-accent)) !important;
+  border-color: var(--theme-accent-2) !important;
   box-shadow: 0 4px 14px rgb(0 0 0 / 22%) !important;
 }
 
@@ -1414,7 +1414,7 @@
 .email-app .email-folder,
 .email-app .email-folder[type="button"] {
   border-radius: 10px;
-  color: #c0c9cf !important;
+  color: var(--c-text-soft) !important;
   gap: 14px;
   min-height: 50px;
   padding-inline: 14px;
@@ -1424,16 +1424,16 @@
 .email-app .email-folder.is-active,
 .email-app .email-folder[type="button"]:hover,
 .email-app .email-folder[type="button"].is-active {
-  background: #0a0a0a !important;
+  background: var(--c-bg) !important;
   border-color: var(--theme-border) !important;
-  box-shadow: inset 3px 0 var(--theme-purple) !important;
-  color: #f0f4f6 !important;
+  box-shadow: inset 3px 0 var(--theme-accent) !important;
+  color: var(--c-text) !important;
 }
 
 .email-app .email-folder svg,
 .email-app .email-folder:hover svg,
 .email-app .email-folder.is-active svg {
-  color: var(--theme-purple-2);
+  color: var(--theme-accent-2);
 }
 
 .email-app .email-sidebar-note {
@@ -1456,7 +1456,7 @@
 .email-app .email-action[type="button"] {
   background: var(--theme-bg-2) !important;
   border-color: var(--theme-border) !important;
-  color: var(--theme-purple-2) !important;
+  color: var(--theme-accent-2) !important;
 }
 
 .email-app .email-refresh:hover,
@@ -1464,13 +1464,13 @@
 .email-app .email-refresh[type="button"]:hover,
 .email-app .email-icon-button[type="button"]:hover,
 .email-app .email-action[type="button"]:hover {
-  background: #161616 !important;
+  background: var(--c-surface) !important;
   border-color: var(--theme-border-strong) !important;
   box-shadow: none !important;
 }
 
 .email-app .email-row {
-  background: #0a0a0a;
+  background: var(--c-bg);
   border: 1px solid var(--theme-border);
   border-radius: 12px;
   gap: 10px 14px;
@@ -1485,24 +1485,24 @@
 
 .email-app .email-row:hover,
 .email-app .email-row.is-selected {
-  background: #111111;
+  background: var(--c-bg-2);
   border-color: var(--theme-border-strong);
 }
 
 .email-app .email-row.unread {
-  background: #0a0a0a;
+  background: var(--c-bg);
   border-color: var(--theme-border);
 }
 
 .email-app .email-row-sender,
 .email-app .email-row-subject {
-  color: #e2e9ed;
+  color: var(--c-text);
   font-size: 14px;
 }
 
 .email-app .email-row-date,
 .email-app .email-row-snippet {
-  color: #a5b0b8;
+  color: var(--c-muted);
   font-size: 12px;
 }
 
@@ -1522,13 +1522,13 @@
 .email-app .email-action {
   background: var(--theme-bg-2);
   border-color: var(--theme-border);
-  color: var(--theme-purple-2);
+  color: var(--theme-accent-2);
   font-size: 13px;
   padding: 9px 13px;
 }
 
 .email-app .email-action:hover {
-  background: #161616;
+  background: var(--c-surface);
 }
 
 .email-app .email-reader > h2 {
@@ -1547,7 +1547,7 @@
 }
 
 .email-app .email-headers dd {
-  color: #d7e0e5;
+  color: var(--c-text);
   font-size: 13px;
 }
 
@@ -1558,8 +1558,8 @@
 }
 
 .email-app .email-empty-icon {
-  background: #161616;
-  color: var(--theme-purple-2);
+  background: var(--c-surface);
+  color: var(--theme-accent-2);
 }
 
 .email-app .email-compose-modal {
@@ -1599,7 +1599,7 @@
 }
 
 .email-app :is(button, input, textarea):focus-visible {
-  outline: 2px solid var(--theme-purple-2);
+  outline: 2px solid var(--theme-accent-2);
   outline-offset: 3px;
 }
 
@@ -1666,7 +1666,7 @@
 }
 
 .email-nav .profile-avatar {
-  background: linear-gradient(135deg, var(--theme-purple), var(--theme-purple-2));
+  background: linear-gradient(135deg, var(--theme-accent), var(--theme-accent-2));
 }
 
 .email-nav .profile-button:hover {
@@ -1675,7 +1675,7 @@
 }
 
 .email-app button.email-row[type="button"] {
-  background: #0a0a0a !important;
+  background: var(--c-bg) !important;
   border: 1px solid var(--theme-border) !important;
   box-shadow: none !important;
   color: var(--theme-text) !important;
@@ -1684,25 +1684,25 @@
 
 .email-app button.email-row[type="button"]:hover,
 .email-app button.email-row[type="button"].is-selected {
-  background: #111111 !important;
+  background: var(--c-bg-2) !important;
   border-color: var(--theme-border-strong) !important;
-  box-shadow: 0 0 16px rgba(139, 92, 246, 0.08) !important;
+  box-shadow: 0 0 16px rgba(var(--c-accent-strong-rgb), 0.08) !important;
 }
 
 .email-app button.email-row[type="button"].unread {
-  background: #0a0a0a !important;
+  background: var(--c-bg) !important;
   border-color: var(--theme-border-strong) !important;
 }
 
 .email-app button.email-row[type="button"].unread:hover,
 .email-app button.email-row[type="button"].unread.is-selected {
-  background: #111111 !important;
+  background: var(--c-bg-2) !important;
 }
 
 .email-app .email-compose-form input,
 .email-app .email-compose-form textarea {
-  background: #1a1722 !important;
-  border: 1px solid rgba(139, 92, 246, 0.42) !important;
+  background: var(--c-surface-2) !important;
+  border: 1px solid rgba(var(--c-accent-strong-rgb), 0.42) !important;
   border-radius: 8px !important;
   color: var(--theme-text) !important;
   padding: 11px 13px !important;
@@ -1714,13 +1714,13 @@
 
 .email-app .email-compose-form input::placeholder,
 .email-app .email-compose-form textarea::placeholder {
-  color: #a1a1aa !important;
+  color: var(--c-muted) !important;
 }
 
 .email-app .email-compose-form input:focus,
 .email-app .email-compose-form textarea:focus {
-  background: #201b2b !important;
-  border-color: var(--theme-purple) !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22) !important;
+  background: var(--c-surface-2) !important;
+  border-color: var(--theme-accent) !important;
+  box-shadow: 0 0 0 3px rgba(var(--c-accent-strong-rgb), 0.22) !important;
   outline: none !important;
 }

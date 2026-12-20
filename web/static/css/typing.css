@@ -46,12 +46,12 @@
 }
 
 .typing-target:focus-visible {
-  outline: 2px solid var(--theme-purple-2);
+  outline: 2px solid var(--theme-accent-2);
   outline-offset: 2px;
 }
 
 .typing-target [data-state="correct"] {
-  color: var(--theme-purple-2);
+  color: var(--theme-accent-2);
 }
 
 .typing-target [data-state="incorrect"] {
@@ -61,13 +61,13 @@
 
 .typing-target [data-state="current"] {
   border-radius: 0.15em;
-  outline: 1px solid var(--theme-purple-2);
-  background: rgba(139, 92, 246, 0.16);
-  box-shadow: 0 0 0.55em rgba(139, 92, 246, 0.55);
+  outline: 1px solid var(--theme-accent-2);
+  background: rgba(var(--c-accent-strong-rgb), 0.16);
+  box-shadow: 0 0 0.55em rgba(var(--c-accent-strong-rgb), 0.55);
 }
 
 .typing-toolbar select:focus-visible {
-  outline: 2px solid var(--theme-purple-2);
+  outline: 2px solid var(--theme-accent-2);
   outline-offset: 2px;
 }
 
@@ -88,7 +88,7 @@
 
 .typing-settings-control input[type="range"] {
   width: 100%;
-  accent-color: var(--theme-purple);
+  accent-color: var(--theme-accent);
 }
 
 .typing-settings-value {

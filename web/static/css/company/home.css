@@ -2,8 +2,8 @@
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
-    background: #0f0f14;
-    color: #eaeaea;
+    background: var(--c-bg-2);
+    color: var(--c-text);
 }
 
 /* Container */
@@ -44,7 +44,7 @@ body {
     display: block;
     padding: 20px;
     border-radius: 12px;
-    background: #1a1a22;
+    background: var(--c-surface-2);
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s ease, background 0.2s ease;
@@ -53,7 +53,7 @@ body {
 
 .card:hover {
     transform: translateY(-4px);
-    background: #222230;
+    background: var(--c-surface-3);
 }
 
 .card h2 {
@@ -68,7 +68,7 @@ body {
 
 /* About section */
 .about {
-    background: #14141b;
+    background: var(--c-surface);
     padding: 25px;
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.05);

@@ -1,8 +1,8 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: #e5e7eb;
+    background: var(--c-surface-2);
+    color: var(--c-text);
 }
 
 .docs-page {
@@ -24,8 +24,8 @@ body {
     margin-bottom: 20px;
     padding: 10px;
     overflow-x: auto;
-    background: rgba(15, 23, 42, 0.88);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(var(--c-surface-2-rgb), 0.88);
+    border: 1px solid rgba(var(--c-muted-rgb), 0.18);
     border-radius: 10px;
     backdrop-filter: blur(10px);
 }
@@ -33,7 +33,7 @@ body {
 .docs-nav a {
     flex: 0 0 auto;
     padding: 8px 10px;
-    color: #94a3b8;
+    color: var(--c-muted);
     text-decoration: none;
     border-radius: 7px;
     transition: color 0.18s ease, background 0.18s ease;
@@ -41,7 +41,7 @@ body {
 
 .docs-nav a:hover {
     color: #fff;
-    background: rgba(56, 189, 248, 0.14);
+    background: rgba(var(--c-gold-rgb), 0.14);
 }
 
 .docs-content {
@@ -51,8 +51,8 @@ body {
 
 .doc-section {
     padding: 24px;
-    background: rgba(17, 24, 39, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(var(--c-surface-2-rgb), 0.72);
+    border: 1px solid rgba(var(--c-muted-rgb), 0.18);
     border-radius: 10px;
 }
 
@@ -62,17 +62,17 @@ body {
 }
 
 .doc-section p {
-    color: #94a3b8;
+    color: var(--c-muted);
     line-height: 1.75;
 }
 
 .code-link {
     display: block;
     padding: 14px;
-    color: #7dd3fc;
+    color: var(--c-gold);
     overflow-wrap: anywhere;
-    background: #020617;
-    border: 1px solid rgba(56, 189, 248, 0.24);
+    background: var(--c-bg-2);
+    border: 1px solid rgba(var(--c-gold-rgb), 0.24);
     border-radius: 8px;
     font-family: "Courier New", monospace;
     text-decoration: none;
@@ -87,19 +87,19 @@ body {
 .fact-grid div,
 .architecture-diagram span {
     padding: 14px;
-    background: #020617;
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: var(--c-bg-2);
+    border: 1px solid rgba(var(--c-muted-rgb), 0.18);
     border-radius: 8px;
 }
 
 .fact-grid span {
     display: block;
-    color: #94a3b8;
+    color: var(--c-muted);
     font-size: 0.85rem;
 }
 
 .fact-grid strong {
-    color: #38bdf8;
+    color: var(--c-gold);
 }
 
 .architecture-diagram {
@@ -111,7 +111,7 @@ body {
 
 .architecture-diagram span {
     position: relative;
-    color: #e5e7eb;
+    color: var(--c-text);
     text-align: center;
 }
 

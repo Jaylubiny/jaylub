@@ -33,6 +33,8 @@ let globalMessageCursorReady = false;
 let unreadTitleCount = 0;
 let unreadPollInProgress = false;
 let polling = false;
+// Set when switching channels so the first batch of the new channel fades in.
+let animateNextBatch = false;
 let activeChannel = "global";
 const originalDocumentTitle = document.title;
 
@@ -286,6 +288,10 @@ async function loadMessages() {
     for (const message of data.messages || []) {
       appendMessage(message);
     }
+    if (animateNextBatch) {
+      animateNextBatch = false;
+      window.JaylubMotion?.play(messageList, "fade-in");
+    }
     if (lastMessageId === 0) {
       const emptyState = messageList.querySelector(".chat-empty");
       if (emptyState) {
@@ -332,6 +338,13 @@ channelButtons.forEach((button) => {
       tab.classList.toggle("is-active", selected);
       tab.setAttribute("aria-pressed", String(selected));
     });
+    // Slide the room in from the side of the tab that was picked (Notes to self is on the right).
+    const motion = window.JaylubMotion;
+    motion?.play(messageList, channel === "self" ? "slide-from-right" : "slide-from-left");
+    motion?.play(chatTitle, "fade-up");
+    motion?.play(chatDescription, "fade-up", { delay: 50 });
+    motion?.play(button, "pop");
+    animateNextBatch = true;
     loadMessages();
   });
 });

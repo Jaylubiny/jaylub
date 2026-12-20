@@ -776,16 +776,18 @@ func upgradeCost(level int) int {
 }
 
 func abilityDamageUpgradeCost(upgrade string, level int) int {
-	base := 220
-	step := 130
-	curve := 55
+	// Priced at roughly 2-3x the general upgrades: each level is +20% to one ability,
+	// while Damage raises every attack (abilities included).
+	base := 120
+	step := 70
+	curve := 14
 	switch upgrade {
 	case "footballDamage":
-		base, step, curve = 320, 175, 78
+		base, step, curve = 150, 85, 17
 	case "bikeDamage":
-		base, step, curve = 470, 235, 110
+		base, step, curve = 180, 100, 20
 	case "pigeonDamage":
-		base, step, curve = 700, 330, 160
+		base, step, curve = 240, 130, 26
 	}
 	return base + level*step + level*level*curve
 }

@@ -6,8 +6,8 @@
 
 body {
     font-family: "Segoe UI", sans-serif;
-    background: linear-gradient(135deg, #0f172a, #020617);
-    color: #e2e8f0;
+    background: linear-gradient(135deg, var(--c-surface-2), var(--c-bg-2));
+    color: var(--c-text);
 }
 
 /* Layout */
@@ -26,21 +26,21 @@ body {
 .logo {
     font-size: 4rem;
     font-weight: bold;
-    color: #38bdf8;
+    color: var(--c-gold);
 }
 
 .subtitle {
     margin-top: 10px;
     font-size: 1.2rem;
-    color: #94a3b8;
+    color: var(--c-muted);
 }
 
 #cta-btn {
     margin-top: 30px;
     padding: 12px 24px;
     border: none;
-    background: #38bdf8;
-    color: #020617;
+    background: var(--c-gold);
+    color: var(--c-bg-2);
     font-size: 1rem;
     border-radius: 10px;
     cursor: pointer;
@@ -48,7 +48,7 @@ body {
 }
 
 #cta-btn:hover {
-    background: #0ea5e9;
+    background: var(--c-gold);
     transform: scale(1.05);
 }
 
@@ -63,8 +63,8 @@ body {
 
 .card {
     position: relative;
-    background: #020617;
-    border: 1px solid #1e293b;
+    background: var(--c-bg-2);
+    border: 1px solid var(--c-surface-3);
     padding: 20px;
     border-radius: 15px;
     width: 250px;
@@ -73,12 +73,12 @@ body {
 
 .card:hover {
     transform: translateY(-5px);
-    border-color: #38bdf8;
+    border-color: var(--c-gold);
 }
 
 .card h2 {
     margin-bottom: 10px;
-    color: #38bdf8;
+    color: var(--c-gold);
 }
 
 .chat-badge {
@@ -90,11 +90,11 @@ body {
     height: 30px;
     place-items: center;
     padding: 0 8px;
-    border: 1px solid rgba(139, 92, 246, 0.7);
+    border: 1px solid rgba(var(--c-accent-strong-rgb), 0.7);
     border-radius: 999px;
     color: #ffffff;
-    background: linear-gradient(135deg, #8b5cf6, #a855f7);
-    box-shadow: 0 0 24px rgba(139, 92, 246, 0.35);
+    background: linear-gradient(135deg, var(--c-accent), var(--c-accent-strong));
+    box-shadow: 0 0 24px rgba(var(--c-accent-strong-rgb), 0.35);
     font-size: 0.8rem;
     font-weight: 800;
     line-height: 1;
@@ -107,10 +107,10 @@ body {
     right: -4px;
     width: 10px;
     height: 10px;
-    border: 2px solid #020617;
+    border: 2px solid var(--c-bg-2);
     border-radius: 999px;
-    background: #c4b5fd;
-    box-shadow: 0 0 14px rgba(139, 92, 246, 0.85);
+    background: var(--c-accent-soft);
+    box-shadow: 0 0 14px rgba(var(--c-accent-strong-rgb), 0.85);
 }
 
 /* Footer */
@@ -118,5 +118,5 @@ body {
     margin-top: auto;
     text-align: center;
     padding: 20px;
-    color: #64748b;
+    color: var(--c-muted-2);
 }

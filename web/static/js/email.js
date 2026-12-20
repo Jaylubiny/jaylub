@@ -223,7 +223,10 @@
         state.selectedId = email.id;
         renderList();
         renderReader();
-        if (window.matchMedia("(max-width: 760px)").matches) {
+        const isPhoneLayout = window.matchMedia("(max-width: 760px)").matches;
+        // Phones swap the list for the reader, so it slides in; desktop just lifts the new message in.
+        window.JaylubMotion?.play(reader, isPhoneLayout ? "slide-from-right" : "fade-up");
+        if (isPhoneLayout) {
           readerPanel.scrollIntoView({ block: "start" });
         }
         if (!email.read) {
@@ -307,6 +310,7 @@
     state.selectedId = null;
     renderList();
     renderReader();
+    window.JaylubMotion?.play(document.querySelector(".email-list-panel"), "slide-from-left");
   });
   search.addEventListener("input", renderList);
   document.querySelector("#open-compose").addEventListener("click", () => {

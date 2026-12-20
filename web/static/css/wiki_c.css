@@ -5,8 +5,8 @@
     flex-wrap: wrap;
     gap: 10px;
 
-    background: #161a22;
-    border: 1px solid #2a2f3a;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-surface-3);
 
     padding: 10px 14px;
     border-radius: 10px;
@@ -20,22 +20,22 @@
 
 /* each button */
 .topbar a {
-    color: #6ea8fe;
+    color: var(--c-gold);
     text-decoration: none;
     font-size: 14px;
 
     padding: 6px 12px;
     border-radius: 8px;
 
-    background: #0f1115;
-    border: 1px solid #2a2f3a;
+    background: var(--c-surface);
+    border: 1px solid var(--c-surface-3);
 
     transition: 0.15s ease;
 }
 
 .topbar a:hover {
-    background: #1b2230;
-    color: #9cc2ff;
+    background: var(--c-surface-3);
+    color: var(--c-gold-soft);
     transform: translateY(-1px);
 }
 .topbar {
@@ -46,5 +46,5 @@
     margin-top: auto;
     text-align: center;
     padding: 20px;
-    color: #64748b;
+    color: var(--c-muted-2);
 }

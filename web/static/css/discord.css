@@ -2,8 +2,8 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: #e2e8f0;
+    background: var(--c-surface-2);
+    color: var(--c-text);
 }
 
 /* container */
@@ -25,7 +25,7 @@ body {
 }
 
 .subtitle {
-    color: #94a3b8;
+    color: var(--c-muted);
     font-size: 1.1rem;
 }
 
@@ -37,7 +37,7 @@ body {
 .about-block {
     margin-bottom: 25px;
     padding: 20px;
-    background: #1e293b;
+    background: var(--c-surface-3);
     border-radius: 12px;
 
     opacity: 0;
@@ -63,7 +63,7 @@ body {
 .card {
     flex: 1;
     min-width: 250px;
-    background: #1e293b;
+    background: var(--c-surface-3);
     padding: 20px;
     border-radius: 14px;
 
@@ -75,7 +75,7 @@ body {
 /* hover effect */
 .card:hover {
     transform: translateY(-6px);
-    background: #334155;
+    background: var(--c-border);
 }
 
 /* subtle glow on hover */
@@ -94,7 +94,7 @@ body {
     border: none;
     border-radius: 8px;
 
-    background: #3b82f6;
+    background: var(--c-gold);
     color: white;
     cursor: pointer;
 
@@ -102,7 +102,7 @@ body {
 }
 
 .card button:hover {
-    background: #2563eb;
+    background: var(--c-gold);
     transform: translateY(-2px);
 }
 
@@ -123,7 +123,7 @@ body {
     margin-top: 10px;
     padding: 10px 18px;
 
-    background: #3b82f6;
+    background: var(--c-gold);
     color: white;
     border-radius: 8px;
 
@@ -134,6 +134,6 @@ body {
 }
 
 .btn:hover {
-    background: #2563eb;
+    background: var(--c-gold);
     transform: translateY(-2px);
 }
