@@ -1,9 +1,10 @@
 "use strict";
 
-const CACHE_NAME = "jaylub-music-shell-v12";
+const CACHE_NAME = "jaylub-music-shell-v17";
 const SHELL_ASSETS = [
   "/assets/app.js?v=pwa-7",
-  "/assets/styles.css?v=pwa-9",
+  "/assets/styles.css?v=pwa-14",
+  "/assets/haze.js?v=haze-1",
   "/favicon.ico",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

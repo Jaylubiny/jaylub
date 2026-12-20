@@ -32,7 +32,7 @@ const (
 	maxPlaylistNameRunes = 80
 )
 
-//go:embed web/index.html web/app.js web/styles.css web/icon.png web/icon-192.png web/icon-512.png web/manifest.webmanifest web/sw.js web/offline.html
+//go:embed web/index.html web/app.js web/haze.js web/styles.css web/icon.png web/icon-192.png web/icon-512.png web/manifest.webmanifest web/sw.js web/offline.html
 var webFiles embed.FS
 
 type Handler struct {
@@ -78,6 +78,7 @@ func NewHandler(store *Store, uploadDir string, profileData func(User) views.Pag
 	})
 	h.mux.HandleFunc("GET /assets/app.js", h.asset("web/app.js", "text/javascript; charset=utf-8"))
 	h.mux.HandleFunc("GET /assets/styles.css", h.asset("web/styles.css", "text/css; charset=utf-8"))
+	h.mux.HandleFunc("GET /assets/haze.js", h.asset("web/haze.js", "text/javascript; charset=utf-8"))
 	h.mux.HandleFunc("GET /favicon.ico", h.asset("web/icon.png", "image/png"))
 	h.mux.HandleFunc("GET /icons/icon-192.png", h.asset("web/icon-192.png", "image/png"))
 	h.mux.HandleFunc("GET /icons/icon-512.png", h.asset("web/icon-512.png", "image/png"))

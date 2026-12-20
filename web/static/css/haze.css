@@ -97,8 +97,10 @@ html body .ambient-canvas {
 }
 
 /* 4. Frosted chrome --------------------------------------------------------------- */
+/* Nearly solid: page text scrolls under the sticky nav, and a blurred backdrop over
+ * scrolling text can leak a readable ghost of it on some renderers. */
 html body > nav {
-  background: rgba(var(--c-bg-rgb), 0.42) !important;
+  background: rgba(var(--c-bg-rgb), 0.95) !important;
   border-bottom: 1px solid var(--haze-edge) !important;
   backdrop-filter: blur(var(--haze-blur)) saturate(150%) !important;
   -webkit-backdrop-filter: blur(var(--haze-blur)) saturate(150%);
@@ -121,8 +123,10 @@ html body > :is(.sound-toggle, .profile-login) {
   backdrop-filter: blur(14px) !important;
 }
 
+/* Nearly opaque: even 8% see-through leaves a readable ghost of the text behind, and the
+ * dropdown sits inside the blurred nav, so its own backdrop blur can't reach the page. */
 html body .user-dropdown {
-  background: rgba(var(--c-bg-2-rgb), 0.62) !important;
+  background: rgba(var(--c-bg-2-rgb), 0.98) !important;
   border: 1px solid var(--haze-edge) !important;
   border-radius: 22px 16px 24px 18px !important;
   backdrop-filter: blur(26px) saturate(160%) !important;
