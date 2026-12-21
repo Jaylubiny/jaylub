@@ -43,6 +43,8 @@ jaylub.com (:8080)
 /game/jaylive/character
 /game/jaylive/run
 /game/jaylive/leaderboard
+/game/jaylive/relics/merge
+/game/jaylive/relics/sell
 /typing
 /typing/settings -> redirects to /settings#typing
 /api/typing/score
@@ -70,6 +72,10 @@ jaylub.com (:8080)
 /chat/gift-recipients
 /chat/gift
 /chat/gift/claim
+/chat/relics
+/chat/relic-trade
+/chat/relic-trade/accept
+/chat/relic-trade/cancel
 /static/<file>
 /web/static/<file>
 
@@ -138,3 +144,6 @@ bot sending message when an update is pushed to prod (on command by the owner - 
 make boxes that drop relics, which permanently upgrades. You can also trade the relics in the shop (gift them).
 
 make an irl turnament where people will get like a week or so to get the best run they can, with specific (new) character. Preferably after maps update, so harder enemies, weaker character and the best player wins like either financial support from our company or jaylive coins.
+
+make `onlinegdb` like compiler
+

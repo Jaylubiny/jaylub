@@ -1,6 +1,6 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/chat.css?v=ember-1">
-<script src="/web/static/js/chat.js?v=chat-16" defer></script>
+<link rel="stylesheet" href="/web/static/css/chat.css?v=relics-1">
+<script src="/web/static/js/chat.js?v=relics-2" defer></script>
 {{end}}
 
 {{define "content"}}
@@ -44,6 +44,7 @@
             <div class="chat-actions">
                 <button id="file-button" class="file-button" type="button" aria-label="Attach a file" title="Attach a file">+</button>
                 <button id="open-gift-dialog" class="gift-open-button" type="button">Gift</button>
+                <button id="open-relic-trade-dialog" class="gift-open-button relic-trade-open-button" type="button">Trade</button>
                 <button type="submit">Send</button>
             </div>
             <span id="file-name" class="file-name" aria-live="polite"></span>
@@ -72,6 +73,52 @@
             <div class="gift-dialog-actions">
                 <button type="button" id="cancel-gift">Cancel</button>
                 <button type="submit">Send gift</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="relic-trade-dialog" class="coin-gift-dialog relic-trade-dialog">
+        <form id="relic-trade-form" class="coin-gift-form relic-trade-form">
+            <h2>Trade a Jaylive relic</h2>
+            <p class="gift-dialog-note">The relics you offer leave your inventory until someone accepts, you cancel, or the offer expires after 7 days.</p>
+            <fieldset>
+                <legend>You give</legend>
+                <label>
+                    Relic
+                    <select id="trade-offer" required></select>
+                </label>
+                <label>
+                    Amount
+                    <input id="trade-offer-count" type="number" min="1" max="1000" step="1" value="1" required>
+                </label>
+            </fieldset>
+            <fieldset>
+                <legend>You want</legend>
+                <label>
+                    Relic
+                    <select id="trade-want-relic"></select>
+                </label>
+                <label id="trade-want-tier-field">
+                    Rarity
+                    <select id="trade-want-tier"></select>
+                </label>
+                <label id="trade-want-count-field">
+                    Amount
+                    <input id="trade-want-count" type="number" min="1" max="1000" step="1" value="1">
+                </label>
+                <label>
+                    Gold
+                    <input id="trade-want-gold" type="number" min="0" max="1000000" step="1" value="0">
+                </label>
+            </fieldset>
+            <label>
+                Who can accept
+                <select id="trade-target"></select>
+            </label>
+            <p id="trade-preview" class="relic-trade-preview" aria-live="polite"></p>
+            <div class="gift-dialog-actions">
+                <button type="button" id="cancel-relic-trade">Cancel</button>
+                <button type="submit">Post offer</button>
             </div>
         </form>
     </dialog>

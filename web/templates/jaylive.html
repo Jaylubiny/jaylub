@@ -1,6 +1,6 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/jaylive.css?v=ember-1">
-<script src="/web/static/js/jaylive.js?v=zoom-2" defer></script>
+<link rel="stylesheet" href="/web/static/css/jaylive.css?v=relics-4">
+<script src="/web/static/js/jaylive.js?v=relics-5" defer></script>
 {{end}}
 
 {{define "content"}}
@@ -9,6 +9,8 @@
     <canvas id="survivorCanvas" width="960" height="540" aria-label="Top-down 2D survival arena"></canvas>
     <button class="fullscreen-button" id="fullscreenButton" type="button" aria-label="Toggle fullscreen" data-fullscreen-button>Fullscreen</button>
     <button class="fullscreen-button pause-button" id="pauseButton" type="button" aria-label="Pause run" hidden>Pause</button>
+    <button class="fullscreen-button pause-button ride-button" id="rideButton" type="button" aria-label="Ride the taxi bike" hidden>Bike</button>
+    <button class="fullscreen-button pause-button ride-button laser-button" id="laserButton" type="button" aria-label="Fire the holub laser" hidden>Laser</button>
 
     <div class="touch-controls" id="touchControls" hidden aria-label="Touch controls">
       <div class="touch-stick-wrap">
@@ -39,6 +41,8 @@
         <strong id="xpText">0 / 100 XP</strong>
       </div>
       <div class="hud-panel">Time <strong id="runTime">0:00</strong></div>
+      <div class="hud-panel ride-hud" id="ridePanel" hidden>Bike <strong id="rideText">Ready</strong></div>
+      <div class="hud-panel ride-hud" id="laserPanel" hidden>Laser <strong id="laserText">Ready</strong></div>
       <div class="hud-panel boss-hud" id="bossPanel" hidden>
         <span id="bossText">Boss 500 / 500</span>
         <div class="boss-bar"><div id="bossFill"></div></div>
@@ -59,6 +63,7 @@
           <button class="pixel-button" id="playButton" type="button">Play</button>
           <button class="pixel-button muted" id="leaderboardButton" type="button">Leaderboards</button>
           <button class="pixel-button muted" id="shopButton" type="button">Shop</button>
+          <button class="pixel-button muted" id="inventoryButton" type="button">Inventory</button>
           <button class="pixel-button muted" type="button" data-fullscreen-button>Fullscreen</button>
         </div>
       </div>
@@ -93,6 +98,27 @@
             <div id="upgradeList" class="upgrade-list"></div>
           </section>
         </div>
+      </div>
+    </div>
+
+    <div class="pixel-screen panel-screen" id="inventoryScreen" hidden>
+      <div class="pixel-card wide-card">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">Permanent Relics</p>
+            <h2>Inventory</h2>
+          </div>
+          <button class="pixel-button small" data-menu-back type="button">Back</button>
+        </header>
+        <div class="shop-tabs" aria-label="Inventory views">
+          <button class="pixel-button small is-active" type="button" data-inventory-tab="inventory">Inventory</button>
+          <button class="pixel-button small muted" type="button" data-inventory-tab="index">Index</button>
+        </div>
+        <div class="inventory-layout" id="inventoryPanel">
+          <div class="relic-grid" id="inventoryGrid" aria-label="Your relics"></div>
+          <section class="relic-detail" id="relicDetail" aria-label="Selected relic"></section>
+        </div>
+        <div class="relic-index" id="relicIndex" hidden></div>
       </div>
     </div>
 
@@ -132,6 +158,7 @@
           <span>Survival Time <strong id="finalTime">0:00</strong></span>
           <span>Enemies Killed <strong id="finalKills">0</strong></span>
           <span>Gold Collected <strong id="finalGold">0</strong></span>
+          <span>Relics <strong id="finalRelics">None</strong></span>
         </div>
         <p class="save-status" id="saveStatus" aria-live="polite"></p>
         <div class="menu-actions">

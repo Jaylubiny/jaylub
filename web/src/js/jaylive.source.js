@@ -9,6 +9,8 @@
   const forceTouchControls = new URLSearchParams(window.location.search).get("touchControls") === "1";
   const hud = document.getElementById("gameHud");
   const pauseButton = document.getElementById("pauseButton");
+  const rideButton = document.getElementById("rideButton");
+  const laserButton = document.getElementById("laserButton");
   const playButton = document.getElementById("playButton");
   const playAgainButton = document.getElementById("playAgainButton");
   const saveStatus = document.getElementById("saveStatus");
@@ -19,9 +21,11 @@
   const shopCategoryButtons = document.querySelectorAll("[data-shop-category]");
   const leaderboardSortButtons = document.querySelectorAll("[data-leaderboard-sort]");
   const menuBackButtons = document.querySelectorAll("[data-menu-back]");
+  const inventoryTabButtons = document.querySelectorAll("[data-inventory-tab]");
   const screens = {
     menu: document.getElementById("mainMenu"),
     shop: document.getElementById("shopScreen"),
+    inventory: document.getElementById("inventoryScreen"),
     leaderboard: document.getElementById("leaderboardScreen"),
     gameOver: document.getElementById("gameOverScreen"),
     pause: document.getElementById("pauseScreen"),
@@ -37,6 +41,10 @@
     xpText: document.getElementById("xpText"),
     runTime: document.getElementById("runTime"),
     bossPanel: document.getElementById("bossPanel"),
+    ridePanel: document.getElementById("ridePanel"),
+    rideText: document.getElementById("rideText"),
+    laserPanel: document.getElementById("laserPanel"),
+    laserText: document.getElementById("laserText"),
     bossFill: document.getElementById("bossFill"),
     bossText: document.getElementById("bossText"),
     finalTime: document.getElementById("finalTime"),
@@ -47,6 +55,11 @@
     leaderboardRows: document.getElementById("leaderboardRows"),
     leaderboardEyebrow: document.getElementById("leaderboardEyebrow"),
     leaderboardValueHeader: document.getElementById("leaderboardValueHeader"),
+    inventoryGrid: document.getElementById("inventoryGrid"),
+    relicDetail: document.getElementById("relicDetail"),
+    relicIndex: document.getElementById("relicIndex"),
+    inventoryPanel: document.getElementById("inventoryPanel"),
+    finalRelics: document.getElementById("finalRelics"),
   };
 
   const playerImage = new Image();
@@ -69,6 +82,10 @@
   bikeImage.src = "/static/img/bike.png";
   const pigeonImage = new Image();
   pigeonImage.src = "/static/img/pigeon.png";
+  const taxiBikeImage = new Image();
+  taxiBikeImage.src = "/static/img/taxi_bike.png";
+  const laserHolubImage = new Image();
+  laserHolubImage.src = "/static/img/laser_holub.png";
   const bossImages = [new Image(), new Image(), new Image()];
   bossImages[0].src = "/static/img/boss.png";
   bossImages[1].src = "/static/img/boss2.png";
@@ -80,6 +97,26 @@
     { name: "Boss 3", hp: 3000, reward: 1000, imageIndex: 2, r: 94, size: 198, speed: 70, cooldown: 1.05, shotSpeed: 290, damage: 24, burstShots: 16 },
   ];
   const bossSpawnGraceSeconds = 90;
+  // Relic chests: at most one on the map, one every 180-300 s of run time. The
+  // server caps a run at one chest per 180 s, so keep the minimum in sync.
+  const relicChestTiming = { min: 180, spread: 120 };
+  // Taxi Bike relic: ride length comes from the relic tier (relicBonuses.bikeRide).
+  const bikeRideTuning = {
+    cooldown: 120,
+    ramInterval: 0.25,
+    ramRatio: 1.2,
+    ramReach: 22,
+    endGrace: 0.35,
+  };
+  // Laser Holub relic: duration and reach come from the relic tier.
+  const laserTuning = {
+    cooldown: 180,
+    tickInterval: 0.2,
+    damageRatio: 3,
+    halfWidth: 14,
+    originOffset: 30,
+  };
+  const inventoryMinSlots = 24;
   const itemPool = [
     { id: "aura", name: "Aura", rarity: "Common", weight: 55, color: "#7fb069" },
     { id: "football", name: "Football", rarity: "Rare", weight: 25, color: "#f1ead7" },
@@ -137,6 +174,15 @@
     leaderboard: [],
     leaderboardSort: "totalKills",
     shopCategory: "stats",
+    relics: [],
+    relicBonuses: {},
+    relicCatalog: null,
+    inventoryTab: "inventory",
+    selectedRelic: null,
+    sellConfirm: "",
+    relicBusy: false,
+    relicMessage: "",
+    relicChestTimer: 0,
     running: false,
     paused: false,
     pausedAt: 0,
@@ -165,6 +211,16 @@
     xpText: "",
     time: "",
     bossVisible: false,
+    rideVisible: false,
+    rideRiding: false,
+    rideText: "",
+    rideButtonText: "",
+    rideButtonDisabled: null,
+    laserVisible: false,
+    laserFiring: false,
+    laserText: "",
+    laserButtonText: "",
+    laserButtonDisabled: null,
     bossWidth: "",
     bossText: "",
   };
@@ -182,6 +238,7 @@
   let treasureChests = [];
   let itemChests = [];
   let boostChests = [];
+  let relicChests = [];
   let nextEnemyId = 1;
   let loopHandle = 0;
   let loopActive = false;
@@ -248,6 +305,11 @@
     touchControls.hidden = !enabled || (state.mode !== "game" && !forceTouchControls);
     touchControls.setAttribute("aria-hidden", String(touchControls.hidden));
     if (pauseButton) pauseButton.hidden = !enabled || state.mode !== "game";
+    if (rideButton) rideButton.hidden = !enabled || state.mode !== "game" || !(player?.bikeRide > 0);
+    if (laserButton) {
+      laserButton.hidden = !enabled || state.mode !== "game" || !(player?.laserDuration > 0);
+      laserButton.classList.toggle("is-alone", !(player?.bikeRide > 0));
+    }
   }
 
   function updateStick(pad, stick, event) {
@@ -308,7 +370,15 @@
     state.profile = data.profile;
     state.shop = data.shop || {};
     state.leaderboard = data.leaderboard || [];
+    applyRelicData(data);
     renderMeta();
+  }
+
+  function applyRelicData(data) {
+    if (!data) return;
+    if (Array.isArray(data.relics)) state.relics = data.relics;
+    if (data.relicBonuses) state.relicBonuses = data.relicBonuses;
+    if (data.relicCatalog) state.relicCatalog = data.relicCatalog;
   }
 
   function renderMeta() {
@@ -321,6 +391,7 @@
     renderCharacters();
     renderShop();
     renderLeaderboard();
+    renderInventory();
   }
 
   function renderCharacters() {
@@ -430,6 +501,363 @@
 
       row.append(copy, button);
       ui.upgradeList.append(row);
+    }
+  }
+
+  function relicDef(id) {
+    return state.relicCatalog?.relics?.find((relic) => relic.id === id) || null;
+  }
+
+  function relicTier(tier) {
+    return state.relicCatalog?.tiers?.[tier] || { name: "?", color: "#9a9a9a", mergeCost: 0, sellPrice: 0 };
+  }
+
+  function relicMaxTier() {
+    return (state.relicCatalog?.tiers?.length || 1) - 1;
+  }
+
+  function formatRelicValue(relic, tier) {
+    const value = relic?.values?.[tier] ?? 0;
+    const text = `+${Number(value.toFixed(2))} ${relic?.unit || ""}`.trim();
+    if (!relic?.stat2) return text;
+    const second = relic.values2?.[tier] ?? 0;
+    return `${text}, ${Number(second.toFixed(2))} ${relic.unit2 || ""}`.trim();
+  }
+
+  function relicStackKey(relic, tier) {
+    return `${relic}:${tier}`;
+  }
+
+  function bestRelicTier(relicId, stacks = state.relics) {
+    let best = -1;
+    for (const stack of stacks) {
+      if (stack.relic === relicId && stack.count > 0 && stack.tier > best) best = stack.tier;
+    }
+    return best;
+  }
+
+  function relicSlotElement(relic, tier, count) {
+    const meta = relicTier(tier);
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "relic-slot";
+    slot.style.setProperty("--tier-color", meta.color);
+    slot.classList.toggle("is-plus", meta.name.endsWith("+"));
+    slot.classList.toggle("is-exotic", tier === relicMaxTier());
+    const image = document.createElement("img");
+    image.src = relic?.image || "";
+    image.alt = relic?.name || "Relic";
+    const tierLabel = document.createElement("span");
+    tierLabel.className = "relic-slot-tier";
+    tierLabel.textContent = meta.name;
+    slot.append(image, tierLabel);
+    if (count !== undefined) {
+      const badge = document.createElement("span");
+      badge.className = "relic-slot-count";
+      badge.textContent = `\u00d7${count}`;
+      slot.append(badge);
+    }
+    slot.title = `${relic?.name || "Relic"} (${meta.name})`;
+    return slot;
+  }
+
+  function renderInventory() {
+    if (!ui.inventoryGrid) return;
+    inventoryTabButtons.forEach((button) => {
+      const active = button.dataset.inventoryTab === state.inventoryTab;
+      button.classList.toggle("is-active", active);
+      button.classList.toggle("muted", !active);
+    });
+    if (ui.inventoryPanel) ui.inventoryPanel.hidden = state.inventoryTab !== "inventory";
+    if (ui.relicIndex) ui.relicIndex.hidden = state.inventoryTab !== "index";
+    if (state.inventoryTab === "index") {
+      renderRelicIndex();
+      return;
+    }
+
+    const stacks = state.relics.filter((stack) => stack.count > 0 && relicDef(stack.relic));
+    const selected = state.selectedRelic;
+    if (selected && !stacks.some((stack) => stack.relic === selected.relic && stack.tier === selected.tier)) {
+      state.selectedRelic = null;
+      state.sellConfirm = "";
+    }
+    if (!state.selectedRelic && stacks.length) {
+      state.selectedRelic = { relic: stacks[0].relic, tier: stacks[0].tier };
+    }
+
+    ui.inventoryGrid.textContent = "";
+    for (const stack of stacks) {
+      const slot = relicSlotElement(relicDef(stack.relic), stack.tier, stack.count);
+      const isSelected = state.selectedRelic?.relic === stack.relic && state.selectedRelic?.tier === stack.tier;
+      slot.classList.toggle("is-selected", isSelected);
+      slot.setAttribute("aria-pressed", String(isSelected));
+      slot.addEventListener("click", () => {
+        state.selectedRelic = { relic: stack.relic, tier: stack.tier };
+        state.sellConfirm = "";
+        state.relicMessage = "";
+        renderInventory();
+      });
+      ui.inventoryGrid.append(slot);
+    }
+    const emptySlots = Math.max(inventoryMinSlots - stacks.length, (6 - (stacks.length % 6)) % 6);
+    for (let i = 0; i < emptySlots; i++) {
+      const empty = document.createElement("div");
+      empty.className = "relic-slot is-empty";
+      empty.setAttribute("aria-hidden", "true");
+      ui.inventoryGrid.append(empty);
+    }
+    renderRelicDetail(stacks);
+  }
+
+  function renderRelicDetail(stacks) {
+    const panel = ui.relicDetail;
+    if (!panel) return;
+    panel.textContent = "";
+    const selected = state.selectedRelic;
+    const stack = selected && stacks.find((entry) => entry.relic === selected.relic && entry.tier === selected.tier);
+    if (!stack) {
+      const empty = document.createElement("p");
+      empty.className = "relic-empty";
+      empty.textContent = state.relicCatalog
+        ? "No relics yet. Find dark green relic chests during runs."
+        : "Loading relics...";
+      panel.append(empty);
+      return;
+    }
+
+    const relic = relicDef(stack.relic);
+    const tierMeta = relicTier(stack.tier);
+    const maxTier = relicMaxTier();
+    const best = bestRelicTier(stack.relic);
+
+    const header = document.createElement("div");
+    header.className = "relic-detail-header";
+    const image = document.createElement("img");
+    image.src = relic.image;
+    image.alt = relic.name;
+    const titleWrap = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = relic.name;
+    const tierName = document.createElement("span");
+    tierName.className = "relic-tier-name";
+    tierName.style.color = tierMeta.color;
+    tierName.textContent = `${tierMeta.name} \u00d7${stack.count}`;
+    titleWrap.append(title, tierName);
+    header.append(image, titleWrap);
+
+    const description = document.createElement("p");
+    description.textContent = relic.description;
+
+    const bonus = document.createElement("p");
+    bonus.className = "relic-bonus";
+    bonus.textContent = stack.tier === best
+      ? `Active bonus: ${formatRelicValue(relic, stack.tier)}`
+      : `${formatRelicValue(relic, stack.tier)} at this tier (your ${relicTier(best).name} counts instead)`;
+
+    panel.append(header, description, bonus);
+
+    // Merge
+    const mergeRow = document.createElement("div");
+    mergeRow.className = "relic-action-row";
+    const mergeButton = document.createElement("button");
+    mergeButton.type = "button";
+    mergeButton.className = "pixel-button small";
+    if (stack.tier >= maxTier) {
+      mergeButton.textContent = "Max tier";
+      mergeButton.disabled = true;
+    } else {
+      const next = relicTier(stack.tier + 1);
+      mergeButton.textContent = `Merge ${next.mergeCost} \u2192 ${next.name}`;
+      mergeButton.disabled = state.relicBusy || stack.count < next.mergeCost;
+      const nextInfo = document.createElement("span");
+      nextInfo.textContent = stack.count < next.mergeCost
+        ? `Need ${next.mergeCost} (have ${stack.count}). ${next.name}: ${formatRelicValue(relic, stack.tier + 1)}`
+        : `${next.name}: ${formatRelicValue(relic, stack.tier + 1)}`;
+      mergeButton.addEventListener("click", () => mergeRelic(stack.relic, stack.tier));
+      mergeRow.append(mergeButton, nextInfo);
+    }
+    if (!mergeRow.childElementCount) mergeRow.append(mergeButton);
+
+    // Sell
+    const sellRow = document.createElement("div");
+    sellRow.className = "relic-action-row";
+    const countInput = document.createElement("input");
+    countInput.type = "number";
+    countInput.min = "1";
+    countInput.max = String(stack.count);
+    countInput.step = "1";
+    countInput.value = "1";
+    countInput.className = "relic-count-input";
+    countInput.setAttribute("aria-label", "How many to sell");
+    const sellButton = document.createElement("button");
+    sellButton.type = "button";
+    sellButton.className = "pixel-button small muted";
+    const sellCount = () => Math.max(1, Math.min(stack.count, Math.floor(Number(countInput.value) || 1)));
+    const confirmKey = relicStackKey(stack.relic, stack.tier);
+    const updateSellLabel = () => {
+      const gold = tierMeta.sellPrice * sellCount();
+      const goldText = gold.toLocaleString();
+      sellButton.textContent = state.sellConfirm === confirmKey ? `Confirm: sell for ${goldText} gold` : `Sell for ${goldText} gold`;
+    };
+    countInput.addEventListener("input", () => {
+      state.sellConfirm = "";
+      updateSellLabel();
+    });
+    sellButton.disabled = state.relicBusy;
+    sellButton.addEventListener("click", () => {
+      const count = sellCount();
+      const warning = sellBonusWarning(stack, count);
+      if (warning && state.sellConfirm !== confirmKey) {
+        state.sellConfirm = confirmKey;
+        state.relicMessage = warning;
+        renderInventory();
+        return;
+      }
+      state.sellConfirm = "";
+      sellRelic(stack.relic, stack.tier, count);
+    });
+    updateSellLabel();
+    sellRow.append(countInput, sellButton);
+
+    const tradeLink = document.createElement("a");
+    tradeLink.className = "pixel-button small muted relic-trade-link";
+    tradeLink.href = "/chat";
+    tradeLink.textContent = "Trade in chat";
+
+    const message = document.createElement("p");
+    message.className = "relic-message";
+    message.setAttribute("aria-live", "polite");
+    message.textContent = state.relicMessage;
+
+    panel.append(mergeRow, sellRow, tradeLink, message);
+  }
+
+  // Returns a warning when selling would lower this relic's active bonus.
+  function sellBonusWarning(stack, count) {
+    const relic = relicDef(stack.relic);
+    const before = bestRelicTier(stack.relic);
+    const after = bestRelicTier(stack.relic, state.relics.map((entry) => (
+      entry.relic === stack.relic && entry.tier === stack.tier ? { ...entry, count: entry.count - count } : entry
+    )));
+    if (after >= before) return "";
+    const remaining = after < 0 ? "none" : formatRelicValue(relic, after);
+    return `This removes your ${formatRelicValue(relic, before)} bonus (drops to ${remaining}). Click again to confirm.`;
+  }
+
+  function renderRelicIndex() {
+    const container = ui.relicIndex;
+    if (!container) return;
+    container.textContent = "";
+    const catalog = state.relicCatalog;
+    if (!catalog) {
+      container.textContent = "Loading relics...";
+      return;
+    }
+    for (const relic of catalog.relics) {
+      const best = bestRelicTier(relic.id);
+      const card = document.createElement("article");
+      card.className = "relic-index-card";
+      card.classList.toggle("is-unowned", best < 0);
+
+      const header = document.createElement("div");
+      header.className = "relic-detail-header";
+      const image = document.createElement("img");
+      image.src = relic.image;
+      image.alt = relic.name;
+      const titleWrap = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = relic.name;
+      const owned = document.createElement("span");
+      owned.className = "relic-tier-name";
+      if (best >= 0) {
+        owned.style.color = relicTier(best).color;
+        owned.textContent = `Best owned: ${relicTier(best).name}`;
+      } else {
+        owned.textContent = "Not found yet";
+      }
+      const description = document.createElement("span");
+      description.textContent = relic.description;
+      titleWrap.append(title, owned, description);
+      header.append(image, titleWrap);
+
+      const table = document.createElement("table");
+      table.className = "relic-index-table";
+      const head = document.createElement("tr");
+      for (const label of ["Tier", "Bonus", "Merge", "Sells for"]) {
+        const th = document.createElement("th");
+        th.textContent = label;
+        head.append(th);
+      }
+      const thead = document.createElement("thead");
+      thead.append(head);
+      const tbody = document.createElement("tbody");
+      catalog.tiers.forEach((tier, index) => {
+        const row = document.createElement("tr");
+        row.classList.toggle("is-active", index === best);
+        const name = document.createElement("td");
+        name.textContent = tier.name;
+        name.style.color = tier.color;
+        const value = document.createElement("td");
+        value.textContent = formatRelicValue(relic, index);
+        const merge = document.createElement("td");
+        merge.textContent = index === 0 ? "Chest drop" : `${tier.mergeCost}\u00d7 ${catalog.tiers[index - 1].name}`;
+        const sell = document.createElement("td");
+        sell.textContent = `${tier.sellPrice.toLocaleString()} gold`;
+        row.append(name, value, merge, sell);
+        tbody.append(row);
+      });
+      table.append(thead, tbody);
+      card.append(header, table);
+      container.append(card);
+    }
+  }
+
+  async function relicRequest(url, body) {
+    if (state.relicBusy) return;
+    state.relicBusy = true;
+    state.relicMessage = "";
+    renderInventory();
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      if (!response.ok) {
+        state.relicMessage = (await response.text().catch(() => "")).trim() || "Something went wrong.";
+        return;
+      }
+      const data = await response.json();
+      applyRelicData(data);
+      if (data.profile) state.profile = data.profile;
+      if (data.shop) state.shop = data.shop;
+      return data;
+    } catch {
+      state.relicMessage = "Couldn't reach the server.";
+    } finally {
+      state.relicBusy = false;
+      renderMeta();
+    }
+  }
+
+  async function mergeRelic(relic, tier) {
+    const data = await relicRequest("/game/jaylive/relics/merge", { relic, tier });
+    if (data) {
+      state.selectedRelic = { relic, tier: tier + 1 };
+      state.relicMessage = `Merged into ${relicTier(tier + 1).name}!`;
+      renderInventory();
+    }
+  }
+
+  async function sellRelic(relic, tier, count) {
+    const data = await relicRequest("/game/jaylive/relics/sell", { relic, tier, count });
+    if (data) {
+      state.relicMessage = `Sold ${count} for ${(relicTier(tier).sellPrice * count).toLocaleString()} gold.`;
+      renderInventory();
     }
   }
 
@@ -637,6 +1065,17 @@
       runAttackSpeedMult: 1,
       runMaxHpBonus: 0,
       magnetTimer: 0,
+      hpRegen: Number(state.relicBonuses?.hpRegen) || 0,
+      bikeRide: Number(state.relicBonuses?.bikeRide) || 0,
+      rideTimer: 0,
+      rideCooldown: 0,
+      ramTimer: 0,
+      laserDuration: Number(state.relicBonuses?.laserDuration) || 0,
+      laserReach: Number(state.relicBonuses?.laserReach) || 0,
+      laserTimer: 0,
+      laserCooldown: 0,
+      laserTick: 0,
+      relicChests: 0,
       runItems: {
         aura: 0,
         football: 0,
@@ -664,8 +1103,10 @@
     treasureChests = [];
     itemChests = [];
     boostChests = [];
+    relicChests = [];
     boss = undefined;
     nextEnemyId = 1;
+    state.relicChestTimer = nextRelicChestDelay();
     state.spawnTimer = 0;
     state.healSpawnTimer = 8 + Math.random() * 10;
     state.spawnPauseTimer = 0;
@@ -831,7 +1272,9 @@
     updateRunChestSpawns(dt);
     updateEnemies(dt);
     rebuildEnemyGrid();
-    autoAttack();
+    updateRide(dt);
+    updateLaser(dt);
+    if (!isRiding()) autoAttack();
     updateRunItems(dt);
     updateDrops(dt);
     updateProjectiles(dt);
@@ -870,6 +1313,11 @@
     player.y += (ay / len) * player.speed * dt;
     player.x = clamp(player.x, player.r, world.width - player.r);
     player.y = clamp(player.y, player.r, world.height - player.r);
+
+    // Relic regen heals up to max HP but never trims overheal.
+    if (player.hpRegen > 0 && player.hp > 0 && player.hp < player.maxHp) {
+      player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * dt);
+    }
   }
 
   function updateCamera() {
@@ -1093,6 +1541,16 @@
       spawnRunChest("boost");
       state.boostChestTimer = 30;
     }
+
+    state.relicChestTimer -= dt;
+    if (state.relicChestTimer <= 0) {
+      if (!relicChests.length) spawnRunChest("relic");
+      state.relicChestTimer = nextRelicChestDelay();
+    }
+  }
+
+  function nextRelicChestDelay() {
+    return relicChestTiming.min + Math.random() * relicChestTiming.spread;
   }
 
   function spawnRunChest(type) {
@@ -1106,15 +1564,23 @@
     };
     if (type === "item") {
       itemChests.push(chest);
+    } else if (type === "relic") {
+      relicChests.push(chest);
     } else {
       boostChests.push(chest);
     }
+    const labels = {
+      item: ["Item chest", "#d5a43a"],
+      boost: ["Boost chest", "#9bd27b"],
+      relic: ["Relic chest!", "#5fd38a"],
+    };
+    const [text, color] = labels[type] || labels.boost;
     pushNumber({
       x: chest.x,
       y: chest.y - 28,
-      text: type === "item" ? "Item chest" : "Boost chest",
-      color: type === "item" ? "#d5a43a" : "#9bd27b",
-      life: 1.2,
+      text,
+      color,
+      life: type === "relic" ? 2 : 1.2,
     });
   }
 
@@ -1270,6 +1736,7 @@
   function updateDrops(dt) {
     updateRunChestDrops(itemChests, openItemChest, dt);
     updateRunChestDrops(boostChests, openBoostChest, dt);
+    updateRunChestDrops(relicChests, openRelicChest, dt);
 
     for (let i = treasureChests.length - 1; i >= 0; i--) {
       const chest = treasureChests[i];
@@ -1352,6 +1819,14 @@
     if (item.id === "pigeon") player.itemTimers.pigeon = Math.min(player.itemTimers.pigeon, 0.35);
     pushNumber({ x: chest.x, y: chest.y - 34, text: `${item.rarity}: ${item.name}`, color: item.color, life: 1.35 });
     burst(chest.x, chest.y, item.color, item.rarity === "Legendary" ? 50 : 30);
+  }
+
+  function openRelicChest(chest) {
+    // The relic itself is rolled by the server when the run is saved.
+    player.relicChests++;
+    pushNumber({ x: chest.x, y: chest.y - 34, text: "Relic found!", color: "#5fd38a", life: 1.6 });
+    burst(chest.x, chest.y, "#2f7a4a", 40);
+    burst(chest.x, chest.y, "#9be8b4", 20);
   }
 
   function duplicateItemGold(rarity) {
@@ -1623,8 +2098,125 @@
     }
   }
 
+  function isRiding() {
+    return Boolean(player && player.rideTimer > 0);
+  }
+
+  function startRide() {
+    if (!player || !state.running || state.paused || state.dying) return;
+    if (!(player.bikeRide > 0) || player.rideTimer > 0 || player.rideCooldown > 0) return;
+    player.rideTimer = player.bikeRide;
+    player.rideCooldown = bikeRideTuning.cooldown;
+    player.ramTimer = 0;
+    pushNumber({ x: player.x, y: player.y - 46, text: "Taxi!", color: "#f8c518", life: 0.9 });
+    burst(player.x, player.y, "#f8c518", 18);
+    updateHud();
+  }
+
+  function updateRide(dt) {
+    player.rideCooldown = Math.max(0, player.rideCooldown - dt);
+    if (player.rideTimer <= 0) return;
+    player.rideTimer -= dt;
+    // No auto attacks while riding; don't let a backlog of attacks pile up.
+    player.attackTimer = Math.max(player.attackTimer, 0);
+    player.ramTimer -= dt;
+    if (player.ramTimer <= 0) {
+      player.ramTimer = bikeRideTuning.ramInterval;
+      damageEnemiesInRadius(player.x, player.y, player.r + bikeRideTuning.ramReach, player.damage * bikeRideTuning.ramRatio, "#f8c518");
+    }
+    if (player.rideTimer <= 0) {
+      player.rideTimer = 0;
+      // A short grace period so stepping off the bike inside a crowd isn't instant damage.
+      player.invuln = Math.max(player.invuln, bikeRideTuning.endGrace);
+    }
+  }
+
+  function isFiringLaser() {
+    return Boolean(player && player.laserTimer > 0);
+  }
+
+  function startLaser() {
+    if (!player || !state.running || state.paused || state.dying) return;
+    if (!(player.laserDuration > 0) || player.laserTimer > 0 || player.laserCooldown > 0) return;
+    player.laserTimer = player.laserDuration;
+    player.laserCooldown = laserTuning.cooldown;
+    player.laserTick = 0;
+    pushNumber({ x: player.x, y: player.y - 52, text: "Laser!", color: "#ff3b30", life: 0.9 });
+    updateHud();
+  }
+
+  function laserSegment() {
+    const cos = Math.cos(player.angle);
+    const sin = Math.sin(player.angle);
+    const x1 = player.x + cos * laserTuning.originOffset;
+    const y1 = player.y + sin * laserTuning.originOffset;
+    return { x1, y1, x2: x1 + cos * player.laserReach, y2: y1 + sin * player.laserReach };
+  }
+
+  function distanceToSegment(px, py, seg) {
+    const dx = seg.x2 - seg.x1;
+    const dy = seg.y2 - seg.y1;
+    const lengthSq = dx * dx + dy * dy || 1;
+    const t = clamp(((px - seg.x1) * dx + (py - seg.y1) * dy) / lengthSq, 0, 1);
+    return Math.hypot(px - (seg.x1 + dx * t), py - (seg.y1 + dy * t));
+  }
+
+  function updateLaser(dt) {
+    player.laserCooldown = Math.max(0, player.laserCooldown - dt);
+    if (player.laserTimer <= 0) return;
+    player.laserTimer = Math.max(0, player.laserTimer - dt);
+    player.laserTick -= dt;
+    if (player.laserTick > 0) return;
+    player.laserTick = laserTuning.tickInterval;
+
+    // Every enemy touching the beam takes a hit; the grid query covers the beam's bounding circle.
+    const seg = laserSegment();
+    const midX = (seg.x1 + seg.x2) / 2;
+    const midY = (seg.y1 + seg.y2) / 2;
+    const damage = player.damage * laserTuning.damageRatio;
+    const hit = [];
+    forEachNearbyEnemy(midX, midY, player.laserReach / 2 + laserTuning.halfWidth + 40, (enemy) => {
+      if (distanceToSegment(enemy.x, enemy.y, seg) <= enemy.r + laserTuning.halfWidth) hit.push(enemy);
+    });
+    for (const enemy of hit) damageEnemy(enemy, damage, enemy.x, enemy.y, "#ff3b30");
+    if (boss && distanceToSegment(boss.x, boss.y, seg) <= boss.r + laserTuning.halfWidth) {
+      damageBoss(damage, boss.x, boss.y);
+    }
+  }
+
+  function drawLaser() {
+    if (!isFiringLaser() || state.dying) return;
+    const seg = laserSegment();
+    const flicker = 0.85 + Math.sin(performance.now() / 35) * 0.15;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = `rgba(255, 180, 180, ${0.45 * flicker})`;
+    ctx.lineWidth = laserTuning.halfWidth * 2;
+    ctx.beginPath();
+    ctx.moveTo(seg.x1, seg.y1);
+    ctx.lineTo(seg.x2, seg.y2);
+    ctx.stroke();
+    ctx.strokeStyle = "#ff3b30";
+    ctx.lineWidth = 10 * flicker;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff1e6";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // The holub hovers over the player while it fires.
+    const facingLeft = Math.cos(player.angle) < 0;
+    ctx.save();
+    ctx.translate(Math.round(player.x), Math.round(player.y - 58 + Math.sin(performance.now() / 120) * 2));
+    if (!facingLeft) ctx.scale(-1, 1); // the art faces left
+    if (laserHolubImage.complete && laserHolubImage.naturalWidth) {
+      ctx.drawImage(laserHolubImage, -31, -20, 62, 40);
+    }
+    ctx.restore();
+  }
+
   function damagePlayer(amount) {
-    if (state.dying) return;
+    if (state.dying || isRiding()) return;
     player.hp -= Math.ceil(amount);
     player.invuln = 0.45;
     state.hitPause = 0.035;
@@ -1683,6 +2275,7 @@
     treasureChests = [];
     itemChests = [];
     boostChests = [];
+    relicChests = [];
     boss = undefined;
     state.spawnPauseTimer = 0;
     state.runToken = "";
@@ -1697,6 +2290,7 @@
     ui.finalTime.textContent = formatTime(player.survivalSeconds);
     ui.finalKills.textContent = player.kills;
     ui.finalGold.textContent = player.runGold;
+    setFinalRelics(player.relicChests ? `${player.relicChests} chest${player.relicChests === 1 ? "" : "s"}, revealed when saved` : "None");
     showScreen("gameOver");
 
     if (state.submittedGameOver) return;
@@ -1706,8 +2300,29 @@
       gold: player.runGold,
       survivalSeconds: player.survivalSeconds,
       runToken: state.runToken,
+      relicChests: player.relicChests,
     });
     saveRun();
+  }
+
+  function setFinalRelics(text) {
+    if (!ui.finalRelics) return;
+    ui.finalRelics.textContent = text;
+  }
+
+  function showRelicDrops(drops) {
+    if (!ui.finalRelics) return;
+    ui.finalRelics.textContent = "";
+    drops.forEach((drop, index) => {
+      const relic = relicDef(drop.relic);
+      const tier = relicTier(drop.tier);
+      const item = document.createElement("span");
+      item.className = "relic-drop";
+      item.style.color = tier.color;
+      item.textContent = `${relic?.name || drop.relic} (${tier.name})`;
+      if (index > 0) ui.finalRelics.append(", ");
+      ui.finalRelics.append(item);
+    });
   }
 
   function setSaveStatus(text, canRetry = false) {
@@ -1755,6 +2370,8 @@
       state.profile = data.profile;
       state.shop = data.shop || state.shop;
       state.leaderboard = data.leaderboard || state.leaderboard;
+      applyRelicData(data);
+      if (Array.isArray(data.relicDrops) && data.relicDrops.length) showRelicDrops(data.relicDrops);
       renderMeta();
       setSaveStatus("Run saved.");
     } catch {
@@ -1778,10 +2395,12 @@
     for (const chest of treasureChests) if (isCircleVisible(chest.x, chest.y, 38)) drawTreasure(chest);
     for (const chest of itemChests) if (isCircleVisible(chest.x, chest.y, 36)) drawRunChest(chest);
     for (const chest of boostChests) if (isCircleVisible(chest.x, chest.y, 36)) drawRunChest(chest);
+    for (const chest of relicChests) if (isCircleVisible(chest.x, chest.y, 48)) drawRunChest(chest);
     for (const enemy of enemies) if (isCircleVisible(enemy.x, enemy.y, enemy.size || enemy.r * 2)) drawEnemy(enemy);
     if (boss && isCircleVisible(boss.x, boss.y, boss.size)) drawBoss();
     for (const projectile of bossProjectiles) if (isCircleVisible(projectile.x, projectile.y, 32)) drawBossProjectile(projectile);
     if (player) {
+      drawLaser();
       drawPlayer();
       drawMagnet();
       drawFootball();
@@ -1806,6 +2425,21 @@
     const image = playerImageForCharacter(player.character);
     ctx.save();
     ctx.translate(Math.round(player.x), Math.round(player.y));
+    if (isRiding()) {
+      // Blink in the last second so the player knows invincibility is ending.
+      const blinking = player.rideTimer < 1 && Math.floor(player.rideTimer * 10) % 2 === 0;
+      ctx.save();
+      if (Math.cos(player.angle) < 0) ctx.scale(-1, 1);
+      ctx.globalAlpha = blinking ? 0.45 : 1;
+      if (taxiBikeImage.complete && taxiBikeImage.naturalWidth) {
+        ctx.drawImage(taxiBikeImage, -46, -4, 92, 54);
+      } else {
+        ctx.fillStyle = "#f8c518";
+        ctx.fillRect(-40, 8, 80, 22);
+      }
+      ctx.restore();
+      ctx.translate(0, -16);
+    }
     ctx.rotate(player.angle);
     ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
     ctx.fillRect(-22, 18, 44, 10);
@@ -2001,11 +2635,20 @@
 
   function drawRunChest(chest) {
     const bob = Math.sin(chest.life * 5) * 3;
-    const primary = chest.type === "item" ? "#8b5cf6" : "#7fb069";
-    const lid = chest.type === "item" ? "#d5a43a" : "#9bd27b";
+    const relic = chest.type === "relic";
+    const primary = chest.type === "item" ? "#8b5cf6" : relic ? "#2f7a4a" : "#7fb069";
+    const lid = chest.type === "item" ? "#d5a43a" : relic ? "#9be8b4" : "#9bd27b";
+    if (relic) {
+      // Pulsing pale-green glow so the rare chest stands out.
+      const pulse = 0.22 + Math.sin(chest.life * 4) * 0.1;
+      ctx.fillStyle = `rgba(95, 211, 138, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(chest.x, chest.y + 4 + bob, 40, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
     ctx.fillRect(chest.x - 22, chest.y + 18, 44, 9);
-    ctx.fillStyle = "#171b1c";
+    ctx.fillStyle = relic ? "#1f5132" : "#171b1c";
     ctx.fillRect(chest.x - 22, chest.y - 12 + bob, 44, 32);
     ctx.fillStyle = primary;
     ctx.fillRect(chest.x - 22, chest.y - 12 + bob, 44, 9);
@@ -2097,6 +2740,8 @@
     setCachedText(ui.xpText, "xpText", `${player.xp} / ${player.nextLevelXP} XP`);
     setCachedText(ui.runTime, "time", formatTime(player.survivalSeconds));
 
+    updateRideHud();
+    updateLaserHud();
     if (!ui.bossPanel) return;
     const bossVisible = Boolean(boss);
     if (hudCache.bossVisible !== bossVisible) {
@@ -2106,6 +2751,78 @@
     if (boss) {
       setCachedStyle(ui.bossFill, "bossWidth", `${clamp(boss.hp / boss.maxHp, 0, 1) * 100}%`, "width");
       setCachedText(ui.bossText, "bossText", `${boss.name} ${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp} - ${bossPressureText()}`);
+    }
+  }
+
+  function updateRideHud() {
+    if (!ui.ridePanel) return;
+    const visible = Boolean(player && player.bikeRide > 0);
+    if (hudCache.rideVisible !== visible) {
+      hudCache.rideVisible = visible;
+      ui.ridePanel.hidden = !visible;
+    }
+    if (!visible) return;
+    const riding = isRiding();
+    if (hudCache.rideRiding !== riding) {
+      hudCache.rideRiding = riding;
+      ui.ridePanel.classList.toggle("is-riding", riding);
+    }
+    let text;
+    let buttonText;
+    if (riding) {
+      text = `Riding ${player.rideTimer.toFixed(1)}s`;
+      buttonText = `${player.rideTimer.toFixed(1)}s`;
+    } else if (player.rideCooldown > 0) {
+      text = formatTime(Math.ceil(player.rideCooldown));
+      buttonText = `Bike ${text}`;
+    } else {
+      text = "Ready (Q)";
+      buttonText = "Bike";
+    }
+    setCachedText(ui.rideText, "rideText", text);
+    if (rideButton) {
+      setCachedText(rideButton, "rideButtonText", buttonText);
+      const disabled = riding || player.rideCooldown > 0;
+      if (hudCache.rideButtonDisabled !== disabled) {
+        hudCache.rideButtonDisabled = disabled;
+        rideButton.disabled = disabled;
+      }
+    }
+  }
+
+  function updateLaserHud() {
+    if (!ui.laserPanel) return;
+    const visible = Boolean(player && player.laserDuration > 0);
+    if (hudCache.laserVisible !== visible) {
+      hudCache.laserVisible = visible;
+      ui.laserPanel.hidden = !visible;
+    }
+    if (!visible) return;
+    const firing = isFiringLaser();
+    if (hudCache.laserFiring !== firing) {
+      hudCache.laserFiring = firing;
+      ui.laserPanel.classList.toggle("is-riding", firing);
+    }
+    let text;
+    let buttonText;
+    if (firing) {
+      text = `Firing ${player.laserTimer.toFixed(1)}s`;
+      buttonText = `${player.laserTimer.toFixed(1)}s`;
+    } else if (player.laserCooldown > 0) {
+      text = formatTime(Math.ceil(player.laserCooldown));
+      buttonText = `Laser ${text}`;
+    } else {
+      text = "Ready (E)";
+      buttonText = "Laser";
+    }
+    setCachedText(ui.laserText, "laserText", text);
+    if (laserButton) {
+      setCachedText(laserButton, "laserButtonText", buttonText);
+      const disabled = firing || player.laserCooldown > 0;
+      if (hudCache.laserButtonDisabled !== disabled) {
+        hudCache.laserButtonDisabled = disabled;
+        laserButton.disabled = disabled;
+      }
     }
   }
 
@@ -2336,6 +3053,8 @@
   playButton.addEventListener("click", startRun);
   playAgainButton.addEventListener("click", startRun);
   if (pauseButton) pauseButton.addEventListener("click", pauseRun);
+  if (rideButton) rideButton.addEventListener("click", startRide);
+  if (laserButton) laserButton.addEventListener("click", startLaser);
   if (retrySaveButton) retrySaveButton.addEventListener("click", () => { saveRun(); });
   document.getElementById("mainMenuButton").addEventListener("click", () => showScreen("menu"));
   document.getElementById("continueButton").addEventListener("click", resumeRun);
@@ -2353,6 +3072,21 @@
     button.addEventListener("click", () => {
       state.shopCategory = button.dataset.shopCategory || "stats";
       renderShop();
+    });
+  });
+  const inventoryButton = document.getElementById("inventoryButton");
+  if (inventoryButton) {
+    inventoryButton.addEventListener("click", () => {
+      state.relicMessage = "";
+      state.sellConfirm = "";
+      renderInventory();
+      showScreen("inventory");
+    });
+  }
+  inventoryTabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      state.inventoryTab = button.dataset.inventoryTab || "inventory";
+      renderInventory();
     });
   });
   document.getElementById("leaderboardButton").addEventListener("click", () => {
@@ -2383,6 +3117,16 @@
     if (event.code === "Escape") {
       if (state.paused) resumeRun();
       else pauseRun();
+      return;
+    }
+    if (event.code === "KeyQ" && inRun) {
+      event.preventDefault();
+      if (!event.repeat) startRide();
+      return;
+    }
+    if (event.code === "KeyE" && inRun) {
+      event.preventDefault();
+      if (!event.repeat) startLaser();
       return;
     }
     if (state.paused) return;

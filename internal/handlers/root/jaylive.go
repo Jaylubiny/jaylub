@@ -61,11 +61,14 @@ type LeaderboardEntry struct {
 	Level          int    `json:"level"`
 }
 
-func NewJayliveService(db *sql.DB) *JayliveService {
+func NewJayliveService(db *sql.DB) (*JayliveService, error) {
+	if err := ensureRelicSchema(db); err != nil {
+		return nil, err
+	}
 	return &JayliveService{
 		db:         db,
 		activeRuns: make(map[int64]activeJayliveRun),
-	}
+	}, nil
 }
 
 func (s *JayliveService) Page(w http.ResponseWriter, r *http.Request) {
@@ -90,12 +93,16 @@ func (s *JayliveService) State(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-
-	writeGameJSON(w, map[string]any{
-		"profile":     profile,
-		"leaderboard": leaderboard,
-		"shop":        shopState(profile),
-	})
+	user, _ := auth.UserFromContext(r.Context())
+	response, err := s.relicState(s.db, user.ID)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	response["profile"] = profile
+	response["leaderboard"] = leaderboard
+	response["shop"] = shopState(profile)
+	writeGameJSON(w, response)
 }
 
 func (s *JayliveService) BuyUpgrade(w http.ResponseWriter, r *http.Request) {
@@ -401,6 +408,8 @@ func (s *JayliveService) SubmitRun(w http.ResponseWriter, r *http.Request) {
 		Gold            int    `json:"gold"`
 		SurvivalSeconds int    `json:"survivalSeconds"`
 		RunToken        string `json:"runToken"`
+		// Relic chests opened during the run. Older clients omit it (0).
+		RelicChests int `json:"relicChests"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&payload); err != nil {
 		http.Error(w, "Bad Request", http.StatusBadRequest)
@@ -408,6 +417,10 @@ func (s *JayliveService) SubmitRun(w http.ResponseWriter, r *http.Request) {
 	}
 	if payload.Kills < 0 || payload.Gold < 0 || payload.Gold > maxGameRunGold || payload.SurvivalSeconds < 0 || payload.RunToken == "" {
 		http.Error(w, "Invalid run result.", http.StatusBadRequest)
+		return
+	}
+	if payload.RelicChests < 0 || payload.RelicChests > maxPlausibleRelicChests(payload.SurvivalSeconds) {
+		http.Error(w, "Run relics are not valid.", http.StatusBadRequest)
 		return
 	}
 
@@ -461,6 +474,17 @@ func (s *JayliveService) SubmitRun(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
+	// Relics are rolled here, not on the client, so a run can only claim how
+	// many chests it opened, never which relics they held.
+	relicDrops := make([]relicDrop, 0, payload.RelicChests)
+	for i := 0; i < payload.RelicChests; i++ {
+		drop := rollRelic()
+		if err := addRelic(tx, user.ID, drop.Relic, drop.Tier, 1); err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			return
+		}
+		relicDrops = append(relicDrops, drop)
+	}
 	if err := tx.Commit(); err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
@@ -476,11 +500,16 @@ func (s *JayliveService) SubmitRun(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-	writeGameJSON(w, map[string]any{
-		"profile":     profile,
-		"leaderboard": leaderboard,
-		"shop":        shopState(profile),
-	})
+	response, err := s.relicState(s.db, user.ID)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	response["profile"] = profile
+	response["leaderboard"] = leaderboard
+	response["shop"] = shopState(profile)
+	response["relicDrops"] = relicDrops
+	writeGameJSON(w, response)
 }
 
 func (s *JayliveService) validateRunResult(userID int64, token string, survivalSeconds, kills, gold int) error {

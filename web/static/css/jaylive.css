@@ -626,3 +626,303 @@ body > main .survivor-shell .pixel-card {
   overflow-x: hidden;
   overflow-y: auto;
 }
+
+/* Relic inventory and index. Tier colors come from the server catalog via --tier-color. */
+.inventory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.inventory-layout[hidden],
+.relic-index[hidden] {
+  display: none;
+}
+
+.relic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.relic-slot {
+  --tier-color: #4b4538;
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 6px;
+  place-items: center;
+  color: var(--pixel-text);
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tier-color) 32%, transparent), transparent 70%),
+    var(--pixel-panel-dark);
+  border: 3px solid var(--tier-color);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--pixel-border);
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+}
+
+.relic-slot.is-empty {
+  --tier-color: #3a362c;
+  background: rgba(10, 13, 14, 0.44);
+  cursor: default;
+}
+
+.relic-slot.is-plus {
+  border-style: double;
+  border-width: 5px;
+}
+
+.relic-slot.is-selected {
+  outline: 3px solid var(--pixel-gold);
+  outline-offset: 2px;
+}
+
+.relic-slot:not(.is-empty):hover,
+.relic-slot:focus-visible {
+  filter: brightness(1.18);
+}
+
+.relic-slot.is-exotic {
+  animation: relic-exotic-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes relic-exotic-shimmer {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--pixel-border), 0 0 6px var(--tier-color); }
+  50% { box-shadow: inset 0 0 0 2px var(--pixel-border), 0 0 16px var(--tier-color); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relic-slot.is-exotic {
+    animation: none;
+  }
+}
+
+.relic-slot img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.relic-slot-tier {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
+  overflow: hidden;
+  color: var(--tier-color);
+  font-size: 0.62rem;
+  font-weight: 900;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.relic-slot-count {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #f1ead7;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-shadow: 2px 2px 0 var(--pixel-border);
+}
+
+.relic-detail,
+.relic-index-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(23, 27, 28, 0.72);
+  border: 3px solid #4b4538;
+}
+
+.relic-detail p {
+  margin: 0;
+}
+
+.relic-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.relic-detail-header img {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.relic-detail-header div {
+  display: grid;
+  gap: 4px;
+}
+
+.relic-detail-header strong {
+  color: #f1ead7;
+  text-transform: uppercase;
+}
+
+.relic-detail-header span {
+  color: var(--pixel-muted);
+  font-size: 0.88rem;
+}
+
+.relic-detail-header .relic-tier-name {
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.relic-bonus {
+  color: var(--pixel-gold) !important;
+  font-weight: 900;
+}
+
+.relic-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.relic-action-row span {
+  color: var(--pixel-muted);
+  font-size: 0.82rem;
+}
+
+.relic-count-input {
+  width: 72px;
+  min-height: 40px;
+  padding: 6px 8px;
+  color: var(--pixel-text);
+  background: var(--pixel-panel-dark);
+  border: 3px solid var(--pixel-border);
+  border-radius: 0;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+}
+
+.relic-trade-link {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.relic-message:empty,
+.relic-empty:empty {
+  display: none;
+}
+
+.relic-message {
+  color: var(--pixel-gold) !important;
+}
+
+.relic-index {
+  display: grid;
+  gap: 14px;
+}
+
+.relic-index-card.is-unowned .relic-detail-header img {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.relic-index-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Courier New", monospace;
+  font-size: 0.85rem;
+}
+
+.relic-index-table th,
+.relic-index-table td {
+  padding: 5px 8px;
+  border-bottom: 2px solid #3a362c;
+  text-align: left;
+}
+
+.relic-index-table th {
+  color: var(--pixel-muted);
+  text-transform: uppercase;
+}
+
+.relic-index-table td {
+  color: var(--pixel-text);
+}
+
+.relic-index-table td:first-child {
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.relic-index-table tr.is-active td {
+  background: rgba(213, 164, 58, 0.14);
+}
+
+.result-grid .relic-drop {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-weight: 900;
+}
+
+@media (max-width: 760px) {
+  .inventory-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .relic-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+
+  .relic-index-table {
+    font-size: 0.75rem;
+  }
+
+  .relic-index-table th,
+  .relic-index-table td {
+    padding: 4px;
+  }
+}
+
+/* Taxi Bike relic: HUD readout, and a touch button under Pause. */
+.ride-hud[hidden],
+.ride-button[hidden] {
+  display: none;
+}
+
+.ride-hud.is-riding strong {
+  color: #f8c518;
+}
+
+.ride-button {
+  top: 100px;
+}
+
+.ride-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Laser Holub relic button: sits under Bike, or takes its place when there's no bike. */
+.laser-button {
+  top: 144px;
+}
+
+.laser-button.is-alone {
+  top: 100px;
+}
+
+/* Keep the HUD row clear of the Fullscreen button now that relic panels make it longer;
+   extra panels wrap to a second line instead of sliding under the button. */
+@media (min-width: 761px) {
+  .game-hud {
+    right: 132px;
+  }
+}

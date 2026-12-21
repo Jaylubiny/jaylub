@@ -89,6 +89,13 @@ func Rename(db *sql.DB, emailDBPath, oldUsername, newUsername string) error {
 				claimed_by_username = CASE WHEN claimed_by_user_id = ? THEN ? ELSE claimed_by_username END
 			WHERE sender_user_id = ? OR recipient_user_id = ? OR claimed_by_user_id = ?
 		`, []any{userID, newUsername, userID, newUsername, userID, newUsername, userID, userID, userID}},
+		{"game_relic_trades", `
+			UPDATE game_relic_trades
+			SET seller_username = CASE WHEN seller_user_id = ? THEN ? ELSE seller_username END,
+				target_username = CASE WHEN target_user_id = ? THEN ? ELSE target_username END,
+				resolved_by_username = CASE WHEN resolved_by_user_id = ? THEN ? ELSE resolved_by_username END
+			WHERE seller_user_id = ? OR target_user_id = ? OR resolved_by_user_id = ?
+		`, []any{userID, newUsername, userID, newUsername, userID, newUsername, userID, userID, userID}},
 		{"login_attempts", `DELETE FROM login_attempts WHERE lower(username) IN (lower(?), lower(?))`, []any{oldUsername, newUsername}},
 	}
 	for _, update := range updates {

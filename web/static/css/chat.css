@@ -240,6 +240,12 @@
   font-size: 0.95rem;
 }
 
+/* With Gift and Trade beside it, Send gives up its 92px minimum so the row fits. */
+.chat-actions button[type="submit"] {
+  min-width: 0;
+  padding: 0 10px;
+}
+
 .coin-gift-dialog {
   position: fixed;
   inset: 50% auto auto 50%;
@@ -354,7 +360,7 @@
 
 .chat-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.35fr);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.4fr);
   gap: 12px;
   align-items: stretch;
 }
@@ -376,7 +382,10 @@
 .chat-actions {
   display: grid;
   min-height: 76px;
-  grid-template-columns: minmax(52px, 1fr) minmax(72px, 1fr) minmax(92px, 1.3fr);
+  /* One row; hidden Gift/Trade buttons (Notes to self) take no column. */
+  grid-template-columns: minmax(44px, 0.75fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -534,4 +543,136 @@
     padding: 6px;
     font-size: 0.85rem;
   }
+}
+
+/* Relic trade offers. Tier colors are game data from the relic catalog, set inline. */
+.relic-trade-message {
+  border-color: rgba(var(--c-accent-soft-rgb), 0.42);
+}
+
+.relic-trade-card {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(var(--c-accent-soft-rgb), 0.07);
+  border: 1px solid rgba(var(--c-accent-soft-rgb), 0.26);
+  border-radius: 8px;
+}
+
+.relic-trade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.relic-trade-label {
+  min-width: 56px;
+  color: var(--c-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.relic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  color: var(--c-text);
+  background: rgba(var(--c-bg-2-rgb), 0.6);
+  border: 2px solid var(--tier-color, var(--c-border));
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.relic-chip img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.relic-chip-tier {
+  color: var(--tier-color, var(--c-muted));
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.relic-chip.is-gold {
+  padding: 6px 10px;
+  color: var(--c-gold-soft);
+  border-color: rgba(var(--c-gold-rgb), 0.5);
+}
+
+.relic-trade-status {
+  margin: 0;
+  color: var(--c-text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.relic-trade-status.is-closed {
+  color: var(--c-muted);
+}
+
+.relic-trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.relic-trade-actions button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.relic-trade-actions [data-accept-trade] {
+  color: var(--c-surface-2);
+  background: var(--c-gold-soft);
+}
+
+.relic-trade-actions [data-cancel-trade] {
+  color: var(--c-text);
+  background: var(--c-border);
+}
+
+.relic-trade-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.relic-trade-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(var(--c-muted-rgb), 0.28);
+  border-radius: 10px;
+}
+
+.relic-trade-form legend {
+  padding: 0 6px;
+  color: var(--c-gold-soft);
+  font-weight: 800;
+}
+
+.relic-trade-form label[hidden] {
+  display: none;
+}
+
+.relic-trade-preview {
+  margin: 0;
+  color: var(--c-text-soft);
+  font-size: 0.9rem;
+}
+
+.relic-trade-preview:empty {
+  display: none;
 }

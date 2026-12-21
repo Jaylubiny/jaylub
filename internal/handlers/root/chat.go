@@ -51,6 +51,7 @@ type ChatService struct {
 	db          *sql.DB
 	mu          sync.Mutex
 	giftMu      sync.Mutex
+	tradeMu     sync.Mutex
 	cleanupMu   sync.Mutex
 	lastPost    map[string]time.Time
 	lastActive  map[string]time.Time
@@ -129,6 +130,7 @@ type ChatMessage struct {
 	Timestamp   string           `json:"timestamp"`
 	Attachments []ChatAttachment `json:"attachments,omitempty"`
 	Gift        *ChatCoinGift    `json:"gift,omitempty"`
+	RelicTrade  *ChatRelicTrade  `json:"relicTrade,omitempty"`
 }
 
 type ChatCoinGift struct {
@@ -156,6 +158,12 @@ type ChatAttachment struct {
 }
 
 func NewChatService(db *sql.DB) *ChatService {
+	if db != nil {
+		// Relic trade offers live in their own tables; creating them is idempotent.
+		if err := ensureRelicSchema(db); err != nil {
+			log.Printf("chat: create relic tables: %v", err)
+		}
+	}
 	return &ChatService{
 		db:         db,
 		lastPost:   make(map[string]time.Time),
@@ -813,7 +821,10 @@ func (s *ChatService) recentMessages(afterID int64) ([]ChatMessage, error) {
 	if err := s.loadAttachments(messages); err != nil {
 		return nil, err
 	}
-	return messages, s.loadGiftEvents(messages)
+	if err := s.loadGiftEvents(messages); err != nil {
+		return nil, err
+	}
+	return messages, s.loadRelicTradeEvents(messages)
 }
 
 func (s *ChatService) messagesAfter(afterID int64) ([]ChatMessage, error) {
@@ -846,7 +857,10 @@ func (s *ChatService) messagesAfter(afterID int64) ([]ChatMessage, error) {
 	if err := s.loadAttachments(messages); err != nil {
 		return nil, err
 	}
-	return messages, s.loadGiftEvents(messages)
+	if err := s.loadGiftEvents(messages); err != nil {
+		return nil, err
+	}
+	return messages, s.loadRelicTradeEvents(messages)
 }
 
 func (s *ChatService) loadGiftEvents(messages []ChatMessage) error {
@@ -1055,6 +1069,10 @@ func (s *ChatService) cleanupExpired() error {
 		return err
 	}
 	defer tx.Rollback()
+
+	if err := expireRelicTrades(tx, now); err != nil {
+		return err
+	}
 
 	rows, err := tx.Query(`
 		SELECT stored_name

@@ -17,7 +17,10 @@ type route struct {
 func Basic(authService *auth.Service) (http.Handler, error) {
 	handlers.UseStatsDB(authService.DB())
 	chatService := handlers.NewChatService(authService.DB())
-	jayliveService := handlers.NewJayliveService(authService.DB())
+	jayliveService, err := handlers.NewJayliveService(authService.DB())
+	if err != nil {
+		return nil, err
+	}
 	typingService, err := typing.NewService(authService.DB())
 	if err != nil {
 		return nil, err
@@ -45,6 +48,8 @@ func Basic(authService *auth.Service) (http.Handler, error) {
 		{"/game/jaylive/character", jayliveService.Character},
 		{"/game/jaylive/run", jayliveService.SubmitRun},
 		{"/game/jaylive/leaderboard", jayliveService.Leaderboard},
+		{"/game/jaylive/relics/merge", jayliveService.MergeRelics},
+		{"/game/jaylive/relics/sell", jayliveService.SellRelics},
 
 		{"/wiki", handlers.Wiki},
 		{"/wiki/C", handlers.Wiki_C},
@@ -68,6 +73,10 @@ func Basic(authService *auth.Service) (http.Handler, error) {
 		{"/chat/gift-recipients", chatService.GiftRecipients},
 		{"/chat/gift", chatService.GiftCoins},
 		{"/chat/gift/claim", chatService.ClaimGiftCard},
+		{"/chat/relics", chatService.RelicInventory},
+		{"/chat/relic-trade", chatService.CreateRelicTrade},
+		{"/chat/relic-trade/accept", chatService.AcceptRelicTrade},
+		{"/chat/relic-trade/cancel", chatService.CancelRelicTrade},
 		{"/chat/messages", chatService.Messages},
 		{"/chat/send", chatService.SendMessage},
 		{"/chat/files/", chatService.File},

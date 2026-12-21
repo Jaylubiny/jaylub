@@ -21,6 +21,19 @@ const giftType = document.getElementById("gift-type");
 const giftRecipientField = document.getElementById("gift-recipient-field");
 const giftRecipient = document.getElementById("gift-recipient");
 const giftAmount = document.getElementById("gift-amount");
+const openRelicTradeButton = document.getElementById("open-relic-trade-dialog");
+const relicTradeDialog = document.getElementById("relic-trade-dialog");
+const relicTradeForm = document.getElementById("relic-trade-form");
+const tradeOffer = document.getElementById("trade-offer");
+const tradeOfferCount = document.getElementById("trade-offer-count");
+const tradeWantRelic = document.getElementById("trade-want-relic");
+const tradeWantTier = document.getElementById("trade-want-tier");
+const tradeWantTierField = document.getElementById("trade-want-tier-field");
+const tradeWantCount = document.getElementById("trade-want-count");
+const tradeWantCountField = document.getElementById("trade-want-count-field");
+const tradeWantGold = document.getElementById("trade-want-gold");
+const tradeTarget = document.getElementById("trade-target");
+const tradePreview = document.getElementById("trade-preview");
 
 const currentUser = chatPage?.dataset.currentUser || "";
 const timeFormat = chatPage?.dataset.timeFormat || "24h";
@@ -36,6 +49,11 @@ let polling = false;
 // Set when switching channels so the first batch of the new channel fades in.
 let animateNextBatch = false;
 let activeChannel = "global";
+// Relic catalog (names, images, tier colors) and the player's stacks, from /chat/relics.
+let relicCatalog = null;
+let ownRelics = [];
+// Offer cards on screen, by trade id, so accept/cancel events can update them in place.
+const relicTradeCards = new Map();
 const originalDocumentTitle = document.title;
 
 if (chatPage) {
@@ -219,6 +237,9 @@ function appendMessage(message) {
     }
     item.append(gift);
   }
+  if (message.relicTrade) {
+    renderRelicTradeEvent(item, body, message.relicTrade);
+  }
   for (const attachment of message.attachments || []) {
     const link = document.createElement("a");
     link.className = "message-attachment";
@@ -247,6 +268,148 @@ function appendMessage(message) {
   } else {
     newMessages.hidden = false;
   }
+}
+
+function relicDef(id) {
+  return relicCatalog?.relics?.find((relic) => relic.id === id) || null;
+}
+
+function relicTierMeta(tier) {
+  return relicCatalog?.tiers?.[tier] || { name: `Tier ${tier}`, color: "" };
+}
+
+function relicChip(relicId, tier, count) {
+  const relic = relicDef(relicId);
+  const meta = relicTierMeta(tier);
+  const chip = document.createElement("span");
+  chip.className = "relic-chip";
+  if (meta.color) chip.style.setProperty("--tier-color", meta.color);
+  if (relic?.image) {
+    const image = document.createElement("img");
+    image.src = relic.image;
+    image.alt = "";
+    chip.append(image);
+  }
+  const name = document.createElement("span");
+  name.textContent = `${count}× ${relic?.name || relicId}`;
+  const tierName = document.createElement("span");
+  tierName.className = "relic-chip-tier";
+  tierName.textContent = meta.name;
+  chip.append(name, tierName);
+  return chip;
+}
+
+function goldChip(amount) {
+  const chip = document.createElement("span");
+  chip.className = "relic-chip is-gold";
+  chip.textContent = `${amount} gold`;
+  return chip;
+}
+
+function relicTradeStatusText(trade) {
+  switch (trade.status) {
+    case "accepted":
+      return trade.sellerUsername === currentUser
+        ? `Accepted by ${trade.resolvedByUsername}.`
+        : trade.resolvedByUsername === currentUser ? "You accepted this trade." : `Accepted by ${trade.resolvedByUsername}.`;
+    case "cancelled":
+      return "Cancelled by the seller.";
+    case "expired":
+      return "Expired. The relics went back to the seller.";
+    case "closed":
+      return "This offer is no longer open.";
+    default:
+      return trade.targetUsername ? `Open for ${trade.targetUsername}.` : "Open to anyone.";
+  }
+}
+
+function fillRelicTradeCard(card, trade) {
+  card.replaceChildren();
+  const gives = document.createElement("div");
+  gives.className = "relic-trade-row";
+  const givesLabel = document.createElement("span");
+  givesLabel.className = "relic-trade-label";
+  givesLabel.textContent = `${trade.sellerUsername} gives`;
+  gives.append(givesLabel, relicChip(trade.offerRelic, trade.offerTier, trade.offerCount));
+
+  const wants = document.createElement("div");
+  wants.className = "relic-trade-row";
+  const wantsLabel = document.createElement("span");
+  wantsLabel.className = "relic-trade-label";
+  wantsLabel.textContent = "For";
+  wants.append(wantsLabel);
+  if (trade.wantRelic && trade.wantCount > 0) wants.append(relicChip(trade.wantRelic, trade.wantTier, trade.wantCount));
+  if (trade.wantGold > 0) wants.append(goldChip(trade.wantGold));
+  if (!(trade.wantRelic && trade.wantCount > 0) && !(trade.wantGold > 0)) {
+    const free = document.createElement("span");
+    free.textContent = "Nothing (free gift)";
+    wants.append(free);
+  }
+
+  const status = document.createElement("p");
+  status.className = "relic-trade-status";
+  status.classList.toggle("is-closed", trade.status !== "open");
+  status.textContent = relicTradeStatusText(trade);
+
+  card.append(gives, wants, status);
+
+  if (trade.status === "open") {
+    const actions = document.createElement("div");
+    actions.className = "relic-trade-actions";
+    if (trade.sellerUsername === currentUser) {
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.dataset.cancelTrade = String(trade.id);
+      cancel.textContent = "Cancel offer";
+      actions.append(cancel);
+    } else if (!trade.targetUsername || trade.targetUsername === currentUser) {
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.dataset.acceptTrade = String(trade.id);
+      accept.textContent = "Accept trade";
+      actions.append(accept);
+    }
+    if (actions.childElementCount) card.append(actions);
+  }
+}
+
+function renderRelicTradeEvent(item, body, trade) {
+  item.classList.add("relic-trade-message");
+  if (trade.event === "resolved") {
+    // Accept/cancel messages keep their text; the original offer card updates in place.
+    const entry = relicTradeCards.get(trade.id);
+    if (entry) {
+      entry.trade = { ...entry.trade, status: trade.status, resolvedByUsername: trade.resolvedByUsername };
+      fillRelicTradeCard(entry.card, entry.trade);
+    }
+    return;
+  }
+  body.hidden = true;
+  const card = document.createElement("div");
+  card.className = "relic-trade-card";
+  card.dataset.relicTrade = String(trade.id);
+  fillRelicTradeCard(card, trade);
+  relicTradeCards.set(trade.id, { card, trade: { ...trade } });
+  item.append(card);
+}
+
+function refreshRelicTradeCards() {
+  for (const [id, entry] of relicTradeCards) {
+    if (!entry.card.isConnected) {
+      relicTradeCards.delete(id);
+      continue;
+    }
+    fillRelicTradeCard(entry.card, entry.trade);
+  }
+}
+
+async function loadRelicData() {
+  const response = await fetch("/chat/relics", { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error("Could not load your relics.");
+  const data = await response.json();
+  relicCatalog = data.relicCatalog || relicCatalog;
+  ownRelics = Array.isArray(data.relics) ? data.relics : [];
+  refreshRelicTradeCards();
 }
 
 function formatGiftDescription(gift) {
@@ -323,6 +486,7 @@ channelButtons.forEach((button) => {
     activeChannel = channel;
     lastMessageId = 0;
     messageList.replaceChildren();
+    relicTradeCards.clear();
     const loading = document.createElement("p");
     loading.className = "chat-empty";
     loading.textContent = "Loading messages…";
@@ -333,6 +497,7 @@ channelButtons.forEach((button) => {
       ? "A private channel only you can see."
       : "Global room for logged-in Jaylub users. Messages update automatically.";
     openGiftDialogButton.hidden = channel !== "global";
+    openRelicTradeButton.hidden = channel !== "global";
     channelButtons.forEach((tab) => {
       const selected = tab === button;
       tab.classList.toggle("is-active", selected);
@@ -415,6 +580,173 @@ giftForm.addEventListener("submit", async (event) => {
     showError(error.message.trim() || "Could not send gift.");
   } finally {
     submitButton.disabled = false;
+  }
+});
+
+function selectedOfferStack() {
+  const [relic, tier] = (tradeOffer.value || "").split(":");
+  return ownRelics.find((stack) => stack.relic === relic && String(stack.tier) === tier) || null;
+}
+
+function fillTradeDialog(recipients) {
+  tradeOffer.replaceChildren();
+  for (const stack of ownRelics) {
+    const option = document.createElement("option");
+    option.value = `${stack.relic}:${stack.tier}`;
+    option.textContent = `${relicDef(stack.relic)?.name || stack.relic} (${relicTierMeta(stack.tier).name}) ×${stack.count}`;
+    tradeOffer.append(option);
+  }
+
+  tradeWantRelic.replaceChildren();
+  const none = document.createElement("option");
+  none.value = "";
+  none.textContent = "No relic";
+  tradeWantRelic.append(none);
+  for (const relic of relicCatalog?.relics || []) {
+    const option = document.createElement("option");
+    option.value = relic.id;
+    option.textContent = relic.name;
+    tradeWantRelic.append(option);
+  }
+
+  tradeWantTier.replaceChildren();
+  (relicCatalog?.tiers || []).forEach((tier, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = tier.name;
+    tradeWantTier.append(option);
+  });
+
+  tradeTarget.replaceChildren();
+  const anyone = document.createElement("option");
+  anyone.value = "0";
+  anyone.textContent = "Anyone";
+  tradeTarget.append(anyone);
+  for (const recipient of recipients) {
+    const option = document.createElement("option");
+    option.value = String(recipient.id);
+    option.textContent = recipient.username;
+    tradeTarget.append(option);
+  }
+
+  tradeOfferCount.value = "1";
+  tradeWantCount.value = "1";
+  tradeWantGold.value = "0";
+  updateTradeDialog();
+}
+
+function updateTradeDialog() {
+  const stack = selectedOfferStack();
+  tradeOfferCount.max = String(stack ? Math.min(stack.count, 1000) : 1);
+  if (stack && Number(tradeOfferCount.value) > stack.count) tradeOfferCount.value = String(stack.count);
+  const wantsRelic = Boolean(tradeWantRelic.value);
+  tradeWantTierField.hidden = !wantsRelic;
+  tradeWantCountField.hidden = !wantsRelic;
+  const submit = relicTradeForm.querySelector('button[type="submit"]');
+  submit.disabled = !stack;
+  tradeOffer.disabled = !stack;
+
+  tradePreview.replaceChildren();
+  if (!stack) {
+    tradePreview.textContent = "You have no relics to trade yet. Find relic chests in Jaylive.";
+    return;
+  }
+  const relic = relicDef(stack.relic);
+  if (relic) {
+    tradePreview.append(relicChip(stack.relic, stack.tier, Math.max(1, Number(tradeOfferCount.value) || 1)));
+    tradePreview.append(` ${relic.description}`);
+  }
+}
+
+openRelicTradeButton.addEventListener("click", async () => {
+  clearError();
+  try {
+    const [, recipientsResponse] = await Promise.all([
+      loadRelicData(),
+      fetch("/chat/gift-recipients", { headers: { Accept: "application/json" } }),
+    ]);
+    if (!recipientsResponse.ok) throw new Error("Could not load users.");
+    const recipients = (await recipientsResponse.json()).recipients || [];
+    fillTradeDialog(recipients);
+    relicTradeDialog.showModal();
+  } catch (error) {
+    showError(error.message);
+  }
+});
+
+[tradeOffer, tradeOfferCount, tradeWantRelic].forEach((input) => {
+  input.addEventListener("input", updateTradeDialog);
+  input.addEventListener("change", updateTradeDialog);
+});
+document.getElementById("cancel-relic-trade").addEventListener("click", () => relicTradeDialog.close());
+
+relicTradeForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const stack = selectedOfferStack();
+  if (!stack) return;
+  const submitButton = relicTradeForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const wantRelic = tradeWantRelic.value;
+    const response = await fetch("/chat/relic-trade", {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        offerRelic: stack.relic,
+        offerTier: stack.tier,
+        offerCount: Number(tradeOfferCount.value) || 0,
+        wantRelic,
+        wantTier: wantRelic ? Number(tradeWantTier.value) || 0 : 0,
+        wantCount: wantRelic ? Number(tradeWantCount.value) || 0 : 0,
+        wantGold: Number(tradeWantGold.value) || 0,
+        targetUserId: Number(tradeTarget.value) || 0,
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(error.trim() || "Could not post trade offer.");
+    }
+    const data = await response.json();
+    if (data.message && activeChannel === "global") appendMessage(data.message);
+    relicTradeDialog.close();
+  } catch (error) {
+    relicTradeDialog.close();
+    showError(error.message.trim() || "Could not post trade offer.");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+messageList.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-accept-trade], [data-cancel-trade]");
+  if (!button) return;
+  const accepting = Boolean(button.dataset.acceptTrade);
+  const tradeId = Number(button.dataset.acceptTrade || button.dataset.cancelTrade);
+  if (!accepting && !window.confirm("Cancel this trade offer? Your relics come back to you.")) return;
+  button.disabled = true;
+  clearError();
+  try {
+    const response = await fetch(accepting ? "/chat/relic-trade/accept" : "/chat/relic-trade/cancel", {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ tradeId }),
+    });
+    if (!response.ok) {
+      const error = await response.text();
+      const entry = relicTradeCards.get(tradeId);
+      if (entry && (response.status === 409 || response.status === 410)) {
+        // Someone else got there first, or it expired: stop offering the button.
+        entry.trade = { ...entry.trade, status: response.status === 410 ? "expired" : "closed" };
+        fillRelicTradeCard(entry.card, entry.trade);
+      }
+      throw new Error(error.trim() || "Could not complete the trade.");
+    }
+    const data = await response.json();
+    if (data.message) appendMessage(data.message);
+  } catch (error) {
+    showError(error.message.trim() || "Could not complete the trade.");
+  } finally {
+    if (button.isConnected) button.disabled = false;
   }
 });
 
@@ -550,5 +882,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 loadMessages().then(scrollToBottom);
+// Names, images and tier colors for relic trade cards.
+loadRelicData().catch(() => {});
 setInterval(loadMessages, 2000);
 setInterval(pollGlobalMessagesForTitle, 2000);
