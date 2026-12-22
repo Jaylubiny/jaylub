@@ -13,5 +13,5 @@ func Company(authService *auth.Service) http.Handler {
 		{"/about", handlers.About},
 		{"/terms", rootHandlers.Terms(authService)},
 	}
-	return newMux(routes, authService)
+	return newMux(routes, authService, companySite)
 }

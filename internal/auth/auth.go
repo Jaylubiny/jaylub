@@ -638,7 +638,34 @@ func (s *Service) AcceptTermsOnDevice(w http.ResponseWriter, r *http.Request) er
 	return nil
 }
 
+// PagePreview is what search engines and link previews see for a page that
+// needs a login: the page's own title and description in the metadata, with
+// the sign-in form as the visible content.
+type PagePreview struct {
+	Title       string
+	Description string
+}
+
+// PublicSite describes how a site's members-only pages appear to logged-out
+// visitors. BaseURL is the canonical origin, e.g. https://jaylub.com.
+type PublicSite struct {
+	BaseURL  string
+	Previews map[string]PagePreview
+}
+
 func (s *Service) Middleware(next http.Handler) http.Handler {
+	return s.MiddlewareWithPreviews(next, PublicSite{})
+}
+
+// MiddlewareWithPreviews is Middleware, except that a logged-out GET of a page
+// listed in site.Previews answers 200 with the sign-in form under that page's
+// metadata instead of redirecting to /login. Everyone logged out gets the same
+// response, so it is not cloaking; nothing behind the login is revealed.
+func (s *Service) MiddlewareWithPreviews(next http.Handler, site PublicSite) http.Handler {
+	var previewTmpl *template.Template
+	if len(site.Previews) > 0 {
+		previewTmpl = template.Must(template.ParseFiles("web/templates/login.html"))
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
@@ -649,6 +676,8 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 		}
 
 		if r.URL.Path == "/login" ||
+			r.URL.Path == "/robots.txt" ||
+			r.URL.Path == "/sitemap.xml" ||
 			r.URL.Path == "/.well-known/discord" ||
 			strings.HasPrefix(r.URL.Path, "/web/static/") ||
 			strings.HasPrefix(r.URL.Path, "/static/") {
@@ -666,6 +695,14 @@ func (s *Service) Middleware(next http.Handler) http.Handler {
 				w.Header().Set("Content-Type", "application/json; charset=utf-8")
 				w.WriteHeader(http.StatusUnauthorized)
 				_, _ = w.Write([]byte("{\"error\":\"Authentication required.\"}\n"))
+				return
+			}
+			if preview, ok := site.Previews[r.URL.Path]; ok && previewTmpl != nil &&
+				(r.Method == http.MethodGet || r.Method == http.MethodHead) {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				if err := previewTmpl.Execute(w, previewPageData(site.BaseURL+r.URL.Path, preview)); err != nil {
+					log.Printf("render page preview %s: %v", r.URL.Path, err)
+				}
 				return
 			}
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
@@ -770,8 +807,19 @@ func defaultLoginPageData() loginPageData {
 		OpenGraphDesc:   "Sign in to your Jaylub account to access the community chat, games, and member features.",
 		OpenGraphType:   "website",
 		OpenGraphURL:    "https://jaylub.com/login",
-		Robots:          "noindex, nofollow",
+		Robots:          "index, follow",
 	}
+}
+
+func previewPageData(canonicalURL string, preview PagePreview) loginPageData {
+	data := defaultLoginPageData()
+	data.Title = preview.Title
+	data.MetaDescription = preview.Description
+	data.CanonicalURL = canonicalURL
+	data.OpenGraphTitle = preview.Title
+	data.OpenGraphDesc = preview.Description
+	data.OpenGraphURL = canonicalURL
+	return data
 }
 
 func (s *Service) LogoutHandler() http.HandlerFunc {

@@ -81,7 +81,7 @@ func Basic(authService *auth.Service) (http.Handler, error) {
 		{"/chat/send", chatService.SendMessage},
 		{"/chat/files/", chatService.File},
 	}
-	return newMux(routes, authService), nil
+	return newMux(routes, authService, mainSite), nil
 }
 
 // Dedicated Router for email.jaylub.com (:9010)
@@ -109,11 +109,11 @@ func Email(emailService *email.Service, authService *auth.Service) http.Handler 
 	}
 	publicMux := http.NewServeMux()
 	publicMux.HandleFunc("/api/webhooks/incoming", emailHandler.HandleWebhook)
-	publicMux.Handle("/", newMux(routes, authService))
+	publicMux.Handle("/", newMux(routes, authService, emailSite))
 	return publicMux
 }
 
-func newMux(routes []route, authService *auth.Service) http.Handler {
+func newMux(routes []route, authService *auth.Service, site auth.PublicSite) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/login", authService.LoginPage())
 	mux.HandleFunc("/logout", authService.LogoutHandler())
@@ -121,7 +121,8 @@ func newMux(routes []route, authService *auth.Service) http.Handler {
 		mux.HandleFunc(route.pattern, route.handler)
 	}
 	mountStaticFiles(mux)
-	return authService.Middleware(mux)
+	mountSEO(mux, site)
+	return authService.MiddlewareWithPreviews(mux, site)
 }
 
 func mountStaticFiles(mux *http.ServeMux) {
