@@ -25,15 +25,13 @@ var mainSite = auth.PublicSite{
 		"/chat":           preview("Jaylub community chat", "Global community chat room for Jaylub members, with live messages, Jaylive coin gift cards and relic trades."),
 		"/wiki":           preview("Jaylub wiki", "The Jaylub wiki: the main entity, lore and core ideas behind the Jaylub world, plus technical pages like the C programming language."),
 		"/wiki/C":         preview("C programming language - Jaylub wiki", "The C programming language: fast, low-level and foundational. Overview and key features of the general-purpose procedural language."),
-		"/wiki/jaylub":    preview("Jaylub - Jaylub wiki", "Jaylub, a fictional guy who loves football: introduction, an average day and the household."),
+		"/wiki/jaylub":    preview("Jaylub - Jaylub wiki", "Jaylub, a fictional guy who loves football: introduction, an average day, family, experiences and sleepovers."),
 		"/pages":          preview("Jaylub pages", "The core character and concept behind the Jaylub world, explorations and ideas, and the services on offer."),
 		"/pages/jayware":  preview("Jayware", "Jayware: educational cybersecurity and analysis content, with a security disclaimer and rules on prohibited use."),
 		"/pages/jayos":    preview("JayOS", "JayOS, a minimal CLI-first operating environment for focused development."),
 		"/pages/nullc":    preview("NullC", "NullC, a C-like programming language focused on cleaner syntax and fast compilation."),
-		"/pages/allah":    preview("Allah Bot - Discord bot", "Allah Bot, a Discord bot for fun, voice, music and AI chat."),
 		"/pages/jaylub":   preview("Jaylub Bot - Discord bot", "Jaylub Bot, a Discord bot for music, moderation, chaos and voice commands."),
 		"/pages/services": preview("Developer services - Go & C", "Go and C programming services by preclik02: who preclik02 is and the services offered."),
-		"/discord":        preview("Jaylub Discord", "Jaylub on Discord: bots, API callbacks and integrations, including Jaylub Bot."),
 	},
 }
 

@@ -1,5 +1,5 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/contacts.css?v=ember-1">
+<link rel="stylesheet" href="/web/static/css/contacts.css?v=ember-2">
 {{end}}
 
 {{define "content"}}
@@ -11,27 +11,37 @@
         <p class="subtitle">We’d love to hear from you</p>
     </header>
 
-    <section class="contact-section fade-in">
-        <a href="mailto:support@jaylub.com" class="action-button">Send Email</a>
-        <a href="https://discord.gg/CntYuMWAWu" class="action-button secondary">Join Discord</a>
-    </section>
-
     <section class="cards">
+
+        <!-- Email -->
         <div class="card">
             <h2>Email</h2>
-            <p>support@jaylub.com</p>
+            <p>
+                Email us at support@jaylub.com. We usually reply within 1–2 days.
+            </p>
             <a href="mailto:support@jaylub.com" class="action-button secondary contact-link">Write to support</a>
         </div>
+
+        <!-- Discord -->
         <div class="card">
-            <h2>Community</h2>
-            <p>Join our developer space and connect.</p>
-            <a href="https://discord.gg/CntYuMWAWu" class="action-button secondary contact-link">Open community</a>
-        </div>
-        <a href="https://discord.gg/CntYuMWAWu" class="card discord-card">
             <h2>Discord</h2>
-            <p>Join our Discord server to chat with other members. And more support!</p>
-            <span class="action-button secondary contact-link">Join server</span>
-        </a>
+            <p>
+                Join our Discord server to talk with the community and the developers.
+            </p>
+            <a href="https://discord.gg/CntYuMWAWu" class="action-button secondary contact-link"
+                target="_blank" rel="noopener">Join server</a>
+        </div>
+
+        <!-- GitHub -->
+        <div class="card">
+            <h2>GitHub</h2>
+            <p>
+                Found a bug or an error on the site? Open an issue on our GitHub.
+            </p>
+            <a href="https://github.com/jaylubiny/jaylub/issues" class="action-button secondary contact-link"
+                target="_blank" rel="noopener">Open GitHub</a>
+        </div>
+
     </section>
 
 </div>

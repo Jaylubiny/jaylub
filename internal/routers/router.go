@@ -53,20 +53,16 @@ func Basic(authService *auth.Service) (http.Handler, error) {
 
 		{"/wiki", handlers.Wiki},
 		{"/wiki/C", handlers.Wiki_C},
-		{"/wiki/jaylub1", handlers.Wiki_Jaylub},
-		{"/wiki/jaylub", handlers.Wiki_Jaylub1},
+		{"/wiki/jaylub", handlers.Wiki_Jaylub},
 
 		{"/pages", handlers.Page},
 		{"/pages/jayware", handlers.Jayware},
 		{"/pages/jayware/download", handlers.JaywareDownload},
 		{"/pages/jayos", handlers.Jayos},
 		{"/pages/nullc", handlers.Nullc},
-		{"/pages/allah", handlers.Allah},
 		{"/pages/jaylub", handlers.Jaylub},
 		{"/pages/services", handlers.Services},
 
-		{"/discord", handlers.Discord},
-		{"/discord/allah/callback", handlers.AllahCallback},
 		{"/.well-known/discord", handlers.DiscordWellKnown},
 
 		{"/chat", chatService.Page},

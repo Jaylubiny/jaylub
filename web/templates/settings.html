@@ -1,5 +1,5 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/settings.css?v=ember-1">
+<link rel="stylesheet" href="/web/static/css/settings.css?v=ember-2">
 {{if .TypingSettings}}<script src="/web/static/js/typing-settings.js?v=2" defer></script>{{end}}
 {{end}}
 
@@ -9,10 +9,6 @@
         <p class="eyebrow">Profile settings</p>
         <h1>Settings</h1>
         <p>Make the chat and the typing test feel more like yours.</p>
-        <nav class="settings-jump" aria-label="Settings sections">
-            <a href="#chat">Chat</a>
-            <a href="#typing">Typing test</a>
-        </nav>
     </header>
 
     {{if eq .Query "1"}}<div class="settings-success" role="status">Your chat settings were saved.</div>{{end}}

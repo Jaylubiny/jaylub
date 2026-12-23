@@ -28,13 +28,6 @@ main {
     font-size: 1.2rem;
 }
 
-.contact-section {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-}
-
 .contacts-page .cards {
     display: grid;
     width: min(900px, 100%);

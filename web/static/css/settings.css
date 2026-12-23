@@ -139,25 +139,6 @@
   border-radius: 8px;
 }
 
-.settings-jump {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.settings-jump a {
-  padding: 6px 12px;
-  color: var(--theme-text);
-  border: 1px solid var(--theme-border);
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.settings-jump a:hover {
-  border-color: var(--theme-accent-2);
-}
-
 .settings-card {
   scroll-margin-top: 90px;
 }

@@ -1,5 +1,5 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/docs.css?v=ember-1">
+<link rel="stylesheet" href="/web/static/css/docs.css?v=ember-2">
 {{end}}
 
 {{define "content"}}
@@ -10,27 +10,18 @@
         <h1 class="section-title">Jaylub Documentation</h1>
         <p class="section-copy">
             A practical overview of the website, source code, backend, frontend, database,
-            and infrastructure that keep Jaylub online.
+            and infrastructure that keep Jaylubiny online.
         </p>
     </header>
 
-    <nav class="docs-nav" aria-label="Documentation sections">
-        <a href="#about-website">About</a>
-        <a href="#source-code">Source</a>
-        <a href="#creator">Creator</a>
-        <a href="#frontend">Frontend</a>
-        <a href="#backend">Backend</a>
-        <a href="#infrastructure">Infrastructure</a>
-        <a href="#architecture">Architecture</a>
-    </nav>
-
     <main class="docs-content">
         <section id="about-website" class="doc-section">
-            <h2>About the Website</h2>
+            <h2>About the stack</h2>
             <p>
-                Jaylub is the public website for the Jaylub project and the starting
-                unregistered company Jaylubiny. It collects landing pages, documentation,
-                authentication-protected tools, chat, and browser games in one Go-powered site.
+                Jaylub.com uses stack of basic frontend languages (HTML/CSS/JS) and combines
+                it with go templating. We also use Go as our language for backend.
+                For databases we are using sqlite, it is not the most complex thing to use,
+                and it does the job it should do.
             </p>
         </section>
 
@@ -41,8 +32,11 @@
         </section>
 
         <section id="creator" class="doc-section">
-            <h2>Creator</h2>
-            <p>Creator: <strong>Preclik02</strong></p>
+            <h2>Creators</h2>
+            <p>
+                Creator: <strong>Jaylubiny</strong><br>
+                Main contributors - <strong>Preclik02</strong>
+            </p>
         </section>
 
         <section id="frontend" class="doc-section">
@@ -59,7 +53,7 @@
             <h2>Backend</h2>
             <p>
                 The backend is a Go HTTP server with route definitions, page handlers, API
-                endpoints, and authentication middleware. Login sessions are stored in SQLite,
+                endpoints, and authentication middleware. Login sessions are stored in sqlite,
                 protected routes read the authenticated website account, and game/chat APIs use
                 the same account identity without separate user systems.
             </p>
@@ -71,22 +65,23 @@
                 <div><span>Host</span><strong>Raspberry Pi 5</strong></div>
                 <div><span>Memory</span><strong>8GB RAM</strong></div>
                 <div><span>Public Access</span><strong>Cloudflared Tunnel</strong></div>
+                <div><span>Storage</span><strong>32GB</strong></div>
             </div>
         </section>
 
         <section id="architecture" class="doc-section">
             <h2>Architecture</h2>
             <p>
-                Requests enter through Cloudflared, reach the Go server on the Raspberry Pi,
-                pass through routing and authentication, then either render templates or call
-                APIs backed by SQLite.
+                Requests enter through Cloudflared, reach the localhost Go server
+                on the Raspberry Pi, pass through routing and authentication,
+                then either render templates or call APIs backed by sqlite.
             </p>
             <div class="architecture-diagram" aria-label="Architecture flow">
                 <span>Browser</span>
                 <span>Cloudflared Tunnel</span>
                 <span>Go Router + Auth</span>
                 <span>Templates / APIs</span>
-                <span>SQLite users.db</span>
+                <span>sqlite database</span>
             </div>
         </section>
     </main>

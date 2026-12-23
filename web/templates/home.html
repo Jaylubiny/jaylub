@@ -24,11 +24,6 @@
             <p>Projects, experiments, and random creations.</p>
         </a>
 
-        <a href="/discord" class="card link-card">
-            <h2>Discord</h2>
-            <p>Join the community and see what’s going on.</p>
-        </a>
-
         <a href="/chat" class="card link-card">
             {{if gt .ChatUnreadCount 0}}
             <span class="chat-badge" aria-label="{{.ChatUnreadCount}} unread chat messages">{{if gt .ChatUnreadCount 9}}9+{{else}}{{.ChatUnreadCount}}{{end}}</span>

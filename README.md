@@ -53,17 +53,13 @@ jaylub.com (:8080)
 /wiki
 /wiki/C
 /wiki/jaylub
-/wiki/jaylub1
 /pages
 /pages/jayware
 /pages/jayware/download
 /pages/jayos
 /pages/nullc
-/pages/allah
 /pages/jaylub
 /pages/services
-/discord
-/discord/allah/callback
 /.well-known/discord
 /chat
 /chat/messages
