@@ -24,7 +24,7 @@ var mainSite = auth.PublicSite{
 		"/game/test":      preview("Jaylub platformer", "A small Jaylub platformer game you can play in the browser."),
 		"/chat":           preview("Jaylub community chat", "Global community chat room for Jaylub members, with live messages, Jaylive coin gift cards and relic trades."),
 		"/wiki":           preview("Jaylub wiki", "The Jaylub wiki: the main entity, lore and core ideas behind the Jaylub world, plus technical pages like the C programming language."),
-		"/wiki/C":         preview("C programming language - Jaylub wiki", "The C programming language: fast, low-level and foundational. Overview and key features of the general-purpose procedural language."),
+		"/wiki/C":         preview("C programming language - Jaylub wiki", "The C programming language: history, standards, types, pointers, memory management, common pitfalls, toolchain and where C is used."),
 		"/wiki/jaylub":    preview("Jaylub - Jaylub wiki", "Jaylub, a fictional guy who loves football: introduction, an average day, family, experiences and sleepovers."),
 		"/pages":          preview("Jaylub pages", "The core character and concept behind the Jaylub world, explorations and ideas, and the services on offer."),
 		"/pages/jayware":  preview("Jayware", "Jayware: educational cybersecurity and analysis content, with a security disclaimer and rules on prohibited use."),

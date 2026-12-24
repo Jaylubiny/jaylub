@@ -1,50 +1,138 @@
-.topbar {
-    display: flex;
-    justify-content: center;   /* centers everything */
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
+.wiki-c {
+    max-width: 960px;
+    margin: 0 auto;
+}
 
+/* On-page navigation */
+.wiki-c .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 20px;
+    padding: 10px 14px;
     background: var(--c-surface-2);
     border: 1px solid var(--c-surface-3);
-
-    padding: 10px 14px;
     border-radius: 10px;
-
-    margin-bottom: 20px;
-
-    position: sticky;
-    top: 10px;
-    z-index: 100;
 }
 
-/* each button */
-.topbar a {
-    color: var(--c-gold);
-    text-decoration: none;
-    font-size: 14px;
-
+.wiki-c .topbar a {
     padding: 6px 12px;
-    border-radius: 8px;
-
+    color: var(--c-gold);
+    font-size: 14px;
+    text-decoration: none;
     background: var(--c-surface);
     border: 1px solid var(--c-surface-3);
-
-    transition: 0.15s ease;
+    border-radius: 8px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
-.topbar a:hover {
-    background: var(--c-surface-3);
+.wiki-c .topbar a:hover {
     color: var(--c-gold-soft);
+    background: var(--c-surface-3);
     transform: translateY(-1px);
 }
-.topbar {
-    max-width: 700px;
-    margin: 0 auto 20px auto; /* centers the whole bar */
+
+/* Sections: leave room for the sticky site menu when jumping to an anchor */
+.wiki-c .wiki-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
-.footer {
-    margin-top: auto;
-    text-align: center;
-    padding: 20px;
-    color: var(--c-muted-2);
+
+.wiki-c .wiki-content > section {
+    scroll-margin-top: 90px;
+}
+
+.wiki-c h3 {
+    margin: 22px 0 8px;
+    color: var(--c-gold);
+}
+
+.wiki-c ul {
+    padding-left: 22px;
+}
+
+.wiki-c li {
+    margin: 6px 0;
+}
+
+/* Feature cards */
+.wiki-c .wiki-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.wiki-c .wiki-cards .card h2 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+}
+
+.wiki-c .wiki-cards .card p {
+    margin: 0;
+}
+
+/* Code */
+.wiki-c pre {
+    margin: 14px 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border: 1px solid var(--c-surface-3);
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.wiki-c pre code {
+    padding: 0;
+    color: var(--c-text);
+    font-size: 0.92rem;
+    background: none !important;
+    border: 0;
+}
+
+.wiki-c code {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+.wiki-c p code,
+.wiki-c li code,
+.wiki-c td code {
+    padding: 1px 5px;
+    color: var(--c-gold-soft);
+    font-size: 0.9em;
+    border-radius: 4px;
+}
+
+/* Tables */
+.wiki-c .table-wrap {
+    margin: 14px 0;
+    overflow-x: auto;
+}
+
+.wiki-c table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.wiki-c th,
+.wiki-c td {
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--c-surface-3);
+}
+
+.wiki-c th {
+    color: var(--c-gold);
+    font-weight: 700;
+}
+
+.wiki-c td {
+    color: var(--c-muted);
+}
+
+.wiki-c td:first-child {
+    white-space: nowrap;
 }

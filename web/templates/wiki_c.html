@@ -1,93 +1,290 @@
 {{define "head"}}
-<link rel="stylesheet" href="/web/static/css/wiki_c.css?v=ember-1">
-<script src="/web/static/js/wiki_c.js" defer></script>
+<link rel="stylesheet" href="/web/static/css/wiki_c.css?v=ember-2">
 {{end}}
 
 {{define "content"}}
 
-<div class="container wiki">
+<div class="wiki wiki-c">
 
     <header class="wiki-hero">
         <h1 class="logo">C Programming Language</h1>
         <p class="subtitle">Fast. Low-level. Foundational.</p>
     </header>
 
-    <!-- TOP NAVIGATION BAR -->
-    <nav class="topbar">
+    <!-- On-page navigation (a div, not <nav>, so the site menu styles don't apply) -->
+    <div class="topbar" role="navigation" aria-label="On this page">
         <a href="#overview">Overview</a>
         <a href="#history">History</a>
-        <a href="#features">Features</a>
-        <a href="#importance">Importance</a>
-        <a href="#example">Example</a>
-    </nav>
+        <a href="#standards">Standards</a>
+        <a href="#basics">Basics</a>
+        <a href="#pointers">Pointers</a>
+        <a href="#memory">Memory</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#toolchain">Toolchain</a>
+        <a href="#uses">Where it's used</a>
+        <a href="#learn">Learn more</a>
+    </div>
 
-    <!-- CONTENT -->
-    <main>
+    <div class="wiki-content">
 
+        <!-- Overview -->
         <section id="overview" class="wiki-box">
             <h2>Overview</h2>
             <p>
-                C is a general-purpose, procedural programming language created in the early 1970s.
-                It is widely used for system programming and embedded systems.
+                C is a general-purpose, procedural, statically typed programming language. It
+                compiles straight to machine code and has a very small runtime, so a C program
+                runs close to the speed of hand-written assembly while staying readable and
+                portable between processors and operating systems.
             </p>
-        </section>
-
-        <section id="history" class="wiki-box">
-            <h2>History</h2>
             <p>
-                Developed by Dennis Ritchie at Bell Labs, C became the foundation for many modern languages
-                including C++, Java, and Rust.
-            </p>
-        </section>
-
-        <section id="features" class="wiki-box">
-            <h2>Key Features</h2>
-            <p>
-                C offers low-level memory control, fast execution, portability, and minimal runtime overhead.
-            </p>
-        </section>
-
-        <section id="importance" class="wiki-box">
-            <h2>Why It Matters</h2>
-            <p>
-                C is still used in operating systems, compilers, embedded systems, and performance-critical software.
+                C gives the programmer direct control over memory through pointers, and very
+                little is done automatically: there is no garbage collector, no bounds checking
+                and no exceptions. That makes C fast and predictable, but also easy to get wrong.
             </p>
         </section>
 
         <section class="wiki-cards">
-
             <div class="card">
                 <h2>Performance</h2>
-                <p>Near hardware-level speed.</p>
+                <p>Compiles to native machine code with almost no runtime overhead.</p>
             </div>
-
             <div class="card">
                 <h2>Portability</h2>
-                <p>Runs on almost every system.</p>
+                <p>A C compiler exists for nearly every CPU, from 8-bit microcontrollers to supercomputers.</p>
             </div>
-
             <div class="card">
                 <h2>Control</h2>
-                <p>Direct memory access via pointers.</p>
+                <p>Pointers and manual memory management give direct access to the hardware.</p>
+            </div>
+            <div class="card">
+                <h2>Small core</h2>
+                <p>The original standard (C89) has only 32 keywords. Most features live in the library.</p>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section id="history" class="wiki-box">
+            <h2>History</h2>
+            <p>
+                C was created by <strong>Dennis Ritchie</strong> at <strong>Bell Labs</strong>
+                between 1972 and 1973. It grew out of the language B, written by Ken Thompson,
+                which itself was based on BCPL. C was designed to write the Unix operating
+                system, and in 1973 most of the Unix kernel was rewritten in C. That made Unix
+                one of the first operating systems not written in assembly language.
+            </p>
+            <p>
+                In 1978 Brian Kernighan and Dennis Ritchie published the book
+                <em>The C Programming Language</em>. Its dialect, called "K&amp;R C", was the
+                informal standard until C was standardized in 1989. C strongly influenced many
+                later languages, including C++, Objective-C, Java, C#, JavaScript and Go.
+            </p>
+        </section>
+
+        <!-- Standards -->
+        <section id="standards" class="wiki-box">
+            <h2>Standards</h2>
+            <p>
+                C is defined by an ISO standard. Compilers let you choose the version, for
+                example <code>-std=c17</code> in GCC and Clang.
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Version</th><th>Year</th><th>Notable additions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>C89 / C90</td><td>1989 / 1990</td><td>First standard (ANSI, then ISO). Function prototypes, <code>void</code>, <code>const</code>, the standard library.</td></tr>
+                        <tr><td>C99</td><td>1999</td><td><code>//</code> comments, <code>long long</code>, <code>&lt;stdint.h&gt;</code>, <code>&lt;stdbool.h&gt;</code>, <code>inline</code>, variable declarations anywhere, designated initializers.</td></tr>
+                        <tr><td>C11</td><td>2011</td><td>Threads (<code>&lt;threads.h&gt;</code>), atomics, <code>_Generic</code>, <code>_Static_assert</code>, anonymous structs and unions.</td></tr>
+                        <tr><td>C17</td><td>2018</td><td>Bug-fix release of C11 with no new features.</td></tr>
+                        <tr><td>C23</td><td>2024</td><td><code>bool</code>, <code>true</code> and <code>false</code> as keywords, <code>nullptr</code>, <code>typeof</code>, <code>constexpr</code>, <code>#embed</code>, binary literals like <code>0b1010</code>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Basics -->
+        <section id="basics" class="wiki-box">
+            <h2>Basics</h2>
+            <p>
+                Every C program starts in a function called <code>main</code>. Lines that begin
+                with <code>#</code> are handled by the preprocessor before compilation:
+                <code>#include</code> pastes in a header file that declares library functions.
+            </p>
+            <pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Hello, C world!\n");
+    return 0;   /* 0 tells the operating system the program succeeded */
+}</code></pre>
+
+            <h3>Basic types</h3>
+            <p>
+                The standard only fixes minimum sizes, so a type can be bigger on some systems.
+                When the exact size matters, use the fixed-width types from
+                <code>&lt;stdint.h&gt;</code>, such as <code>int32_t</code> and <code>uint8_t</code>.
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Type</th><th>Minimum size</th><th>Typical on 64-bit Linux</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>char</code></td><td>8 bits</td><td>8 bits</td></tr>
+                        <tr><td><code>short</code></td><td>16 bits</td><td>16 bits</td></tr>
+                        <tr><td><code>int</code></td><td>16 bits</td><td>32 bits</td></tr>
+                        <tr><td><code>long</code></td><td>32 bits</td><td>64 bits (32 bits on 64-bit Windows)</td></tr>
+                        <tr><td><code>long long</code></td><td>64 bits</td><td>64 bits</td></tr>
+                        <tr><td><code>float</code> / <code>double</code></td><td>not fixed</td><td>32 / 64 bits (IEEE 754)</td></tr>
+                        <tr><td>pointer</td><td>not fixed</td><td>64 bits</td></tr>
+                    </tbody>
+                </table>
             </div>
 
+            <h3>Structs</h3>
+            <p>A <code>struct</code> groups related values into one type:</p>
+            <pre><code>struct point {
+    int x;
+    int y;
+};
+
+struct point p = { .x = 3, .y = 4 };   /* designated initializer (C99) */
+p.x = 10;</code></pre>
         </section>
 
-        <section id="example" class="wiki-code">
-            <h2>Example Code</h2>
-            <pre><code>
-#include <stdio.h>
+        <!-- Pointers -->
+        <section id="pointers" class="wiki-box">
+            <h2>Pointers</h2>
+            <p>
+                A pointer is a variable that holds a memory address. <code>&amp;</code> takes the
+                address of a variable, and <code>*</code> reads or writes the value at an
+                address. Arrays and strings are passed to functions as pointers to their first
+                element, which is why a function can change an array it receives.
+            </p>
+            <pre><code>int value = 42;
+int *ptr = &amp;value;   /* ptr holds the address of value */
 
-int main() {
-    printf("Hello, C world!\n");
-    return 0;
+*ptr = 7;             /* write through the pointer: value is now 7 */
+printf("%d\n", value);  /* prints 7 */</code></pre>
+            <p>
+                A string in C is just an array of <code>char</code> that ends with a zero byte
+                (<code>'\0'</code>). Functions like <code>strlen</code> walk the array until they
+                reach that byte, so a string without it causes reads past the end of the array.
+            </p>
+        </section>
+
+        <!-- Memory -->
+        <section id="memory" class="wiki-box">
+            <h2>Memory management</h2>
+            <p>
+                Local variables live on the <strong>stack</strong> and disappear when their
+                function returns. Memory that must outlive a function, or whose size is only
+                known at run time, comes from the <strong>heap</strong>: you request it with
+                <code>malloc</code> and must give it back with <code>free</code>.
+            </p>
+            <pre><code>#include &lt;stdlib.h&gt;
+
+int *numbers = malloc(10 * sizeof *numbers);
+if (numbers == NULL) {
+    return 1;               /* the allocation failed */
 }
-            </code></pre>
+
+for (int i = 0; i &lt; 10; i++) {
+    numbers[i] = i * i;
+}
+
+free(numbers);              /* every malloc needs exactly one free */
+numbers = NULL;             /* avoids using the freed memory by mistake */</code></pre>
         </section>
 
-    </main>
+        <!-- Pitfalls -->
+        <section id="pitfalls" class="wiki-box">
+            <h2>Common pitfalls</h2>
+            <p>
+                Many mistakes in C are <strong>undefined behavior</strong>: the standard
+                doesn't say what happens, so the program may crash, print garbage, or seem to
+                work until it doesn't. These mistakes are also the source of many security bugs.
+            </p>
+            <ul>
+                <li><strong>Buffer overflow</strong>: writing past the end of an array.</li>
+                <li><strong>Use after free</strong>: using memory after it was freed.</li>
+                <li><strong>Memory leak</strong>: never freeing memory you allocated.</li>
+                <li><strong>Uninitialized variables</strong>: reading a local variable before giving it a value.</li>
+                <li><strong>Signed integer overflow</strong>: for example <code>INT_MAX + 1</code>.</li>
+                <li><strong>Off-by-one errors</strong>: looping with <code>&lt;=</code> instead of <code>&lt;</code>.</li>
+            </ul>
+            <pre><code>char name[8];
 
+strcpy(name, "far too long");                     /* overflow: 13 bytes into 8 */
+snprintf(name, sizeof name, "%s", "far too long"); /* safe: cut to fit */</code></pre>
+        </section>
 
+        <!-- Toolchain -->
+        <section id="toolchain" class="wiki-box">
+            <h2>Toolchain</h2>
+            <p>
+                Building a C program has four steps: the <strong>preprocessor</strong> expands
+                <code>#include</code> and <code>#define</code>, the <strong>compiler</strong> turns
+                C into assembly, the <strong>assembler</strong> produces object files, and the
+                <strong>linker</strong> joins them with libraries into an executable. One
+                command runs all four:
+            </p>
+            <pre><code>gcc -std=c17 -Wall -Wextra -O2 hello.c -o hello
+./hello</code></pre>
+            <ul>
+                <li><strong>Compilers</strong>: GCC, Clang and MSVC.</li>
+                <li><strong>Debugging</strong>: GDB or LLDB to step through code, Valgrind to find memory errors and leaks.</li>
+                <li><strong>Sanitizers</strong>: build with <code>-fsanitize=address,undefined</code> to catch many of the pitfalls above while the program runs.</li>
+                <li><strong>Build tools</strong>: Make, CMake and Meson.</li>
+            </ul>
+        </section>
+
+        <!-- Standard library -->
+        <section class="wiki-box">
+            <h2>Standard library</h2>
+            <p>The standard library is small. These headers cover most everyday code:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Header</th><th>What it provides</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>&lt;stdio.h&gt;</code></td><td>Input and output: <code>printf</code>, <code>scanf</code>, files.</td></tr>
+                        <tr><td><code>&lt;stdlib.h&gt;</code></td><td>Memory (<code>malloc</code>, <code>free</code>), number conversion, <code>exit</code>, <code>qsort</code>.</td></tr>
+                        <tr><td><code>&lt;string.h&gt;</code></td><td>String and memory functions: <code>strlen</code>, <code>strcmp</code>, <code>memcpy</code>.</td></tr>
+                        <tr><td><code>&lt;math.h&gt;</code></td><td>Math functions such as <code>sqrt</code> and <code>sin</code>. On Linux, link with <code>-lm</code>.</td></tr>
+                        <tr><td><code>&lt;stdint.h&gt;</code></td><td>Fixed-width integers such as <code>int32_t</code> and <code>uint64_t</code>.</td></tr>
+                        <tr><td><code>&lt;ctype.h&gt;</code></td><td>Character tests like <code>isdigit</code> and <code>toupper</code>.</td></tr>
+                        <tr><td><code>&lt;time.h&gt;</code></td><td>Dates, times and clocks.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Uses -->
+        <section id="uses" class="wiki-box">
+            <h2>Where C is used</h2>
+            <ul>
+                <li><strong>Operating systems</strong>: the Linux kernel and large parts of the Windows and macOS kernels.</li>
+                <li><strong>Embedded systems</strong>: firmware for microcontrollers, cars, routers and home appliances.</li>
+                <li><strong>Language runtimes</strong>: the reference Python interpreter (CPython), Lua and Ruby's main interpreter.</li>
+                <li><strong>Infrastructure</strong>: SQLite, Redis, nginx, curl and Git.</li>
+                <li><strong>Glue between languages</strong>: most languages can call C functions, so the C interface is how libraries are shared between them.</li>
+            </ul>
+        </section>
+
+        <!-- Learn more -->
+        <section id="learn" class="wiki-box">
+            <h2>Learn more</h2>
+            <ul>
+                <li><em>The C Programming Language</em> (2nd edition, 1988) by Kernighan and Ritchie: the classic short introduction.</li>
+                <li><em>Modern C</em> by Jens Gustedt: covers C17 and newer practice.</li>
+                <li><a href="https://en.cppreference.com/w/c" target="_blank" rel="noopener">cppreference.com</a>: a detailed reference for the language and standard library.</li>
+            </ul>
+        </section>
+
+    </div>
 
 </div>
 
